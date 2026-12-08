@@ -10,6 +10,31 @@ Office.js-Add-in für Excel (Shared Runtime), das Berechnungen mit Einheiten üb
 | 3 m^3/h  |       | `=UX.U("to($1, l/min)";A1)` | `50 l / min` |
 | 3 m^3/h  | 2 h   | `=UX.U("$1+$2";A1;B1)`    | `#WERT!`    |
 
+## Installation
+
+UnitsX ist (noch) nicht im Microsoft Store. Installiert wird es über das Manifest von GitHub Pages: **[manifest.xml](https://piskernik.github.io/UnitsX/manifest.xml)** (Rechtsklick → Speichern). Die Programmdateien werden von dort geladen, Updates kommen also automatisch.
+
+**Excel für Mac**
+
+1. Manifest herunterladen.
+2. Nach `~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/` kopieren (Ordner `wef` anlegen, falls er fehlt). Im Finder: *Gehe zu → Gehe zum Ordner …* und den Pfad einfügen.
+3. Excel neu starten, dann *Start → Add-Ins → Entwickler-Add-Ins* → **UnitsX**.
+
+**Excel im Web** (excel.office.com, auch mit privatem Microsoft-Konto)
+
+1. Mappe öffnen, *Start → Add-Ins → Weitere Add-Ins*.
+2. *Meine Add-Ins → Mein Add-In hochladen* → Manifestdatei auswählen.
+
+**Excel für Windows**
+
+1. Einen Ordner freigeben (z. B. `\\PC-NAME\UnitsX`) und das Manifest hineinlegen.
+2. *Datei → Optionen → Trust Center → Einstellungen für das Trust Center → Kataloge vertrauenswürdiger Add-Ins*: Freigabepfad als *Katalog-URL* eintragen, hinzufügen und *Im Menü anzeigen* aktivieren.
+3. Excel neu starten, dann *Start → Add-Ins → Weitere Add-Ins → Freigegebener Ordner* → **UnitsX**.
+
+**Firmen:** Ein Admin lädt das Manifest im Microsoft 365 Admin Center unter *Einstellungen → Integrierte Apps* hoch und weist es Benutzern oder Gruppen zu.
+
+Nach der Installation: `u: 3 m^3/h * 2 h` in eine Zelle tippen → `6 m³`. Hilfe: *Start → UnitsX-Hilfe*. Damit eine Mappe UnitsX beim nächsten Öffnen automatisch lädt, sie nach der ersten Nutzung einmal speichern.
+
 ## Verwendung
 
 ### Schnelleingabe mit `u:`

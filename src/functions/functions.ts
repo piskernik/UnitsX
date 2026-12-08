@@ -2,11 +2,11 @@ import { evaluateUnits, formatResult, math, preprocess } from "./units";
 import { err, getLang } from "../i18n";
 
 /**
- * Calculates with physical units. $1, $2 … stand for the following arguments.
+ * Calculates with physical units. $1, $2 … stand for the following arguments. Example: =UX.U("$1*$2",A1,B1) with A1 = 3 m^3/h and B1 = 2 h returns 6 m³.
  * @customfunction U
  * @requiresParameterAddresses
- * @param expr Expression, e.g. "$1*$2"
- * @param [values] Values or cells, e.g. "3 m^3/h"
+ * @param expr Expression in math.js syntax with $1, $2 …, e.g. "$1*$2", "to($1, l/min)" or "sum($1)"
+ * @param [values] Cells, ranges or values for $1, $2 …, e.g. A1, A2:A10 or "3 m^3/h"
  * @param invocation Invocation context (cell addresses)
  * @returns {any} Result with unit (entity)
  */

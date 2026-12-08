@@ -36,8 +36,14 @@ class MetadataPlugin extends CustomFunctionsMetadataPlugin {
         () => {
           const asset = compilation.assets[this.options.output];
           if (!asset) return;
+          const base = JSON.parse(asset.source().toString());
+          const baseUrl = compiler.options.mode === "development" ? urlDev : urlProd;
+          // Link „Hilfe zu dieser Funktion“ im Funktionsassistenten → Beispiele auf der Support-Seite
+          for (const fn of base.functions) fn.helpUrl = `${baseUrl}support.html#function`;
+          compilation.updateAsset(this.options.output, new compiler.webpack.sources.RawSource(JSON.stringify(base, null, 4)));
           for (const [lang, texts] of Object.entries(FUNCTION_TEXTS)) {
-            const json = localizeMetadata(JSON.parse(asset.source().toString()), texts);
+            const json = localizeMetadata(JSON.parse(JSON.stringify(base)), texts);
+            for (const fn of json.functions) fn.helpUrl = `${baseUrl}support.html#${texts.helpAnchor}`;
             compilation.emitAsset(
               this.options.output.replace(/\.json$/, `-${lang}.json`),
               new compiler.webpack.sources.RawSource(JSON.stringify(json, null, 4))
@@ -55,11 +61,13 @@ class MetadataPlugin extends CustomFunctionsMetadataPlugin {
  */
 const FUNCTION_TEXTS = {
   de: {
+    helpAnchor: "funktion",
     U: {
-      description: "Rechnet mit physikalischen Einheiten. $1, $2 … stehen für die folgenden Argumente.",
+      description:
+        'Rechnet mit physikalischen Einheiten. $1, $2 … stehen für die folgenden Argumente. Beispiel: =UX.U("$1*$2";A1;B1) mit A1 = 3 m^3/h und B1 = 2 h ergibt 6 m³.',
       parameters: {
-        expr: 'Ausdruck, z. B. "$1*$2"',
-        values: 'Werte oder Zellen, z. B. "3 m^3/h"',
+        expr: 'Ausdruck in math.js-Syntax mit $1, $2 …, z. B. "$1*$2", "to($1, l/min)" oder "sum($1)"',
+        values: 'Zellen, Bereiche oder Werte für $1, $2 …, z. B. A1, A2:A10 oder "3 m^3/h"',
       },
     },
   },
@@ -68,7 +76,7 @@ const FUNCTION_TEXTS = {
 function localizeMetadata(metadata, texts) {
   for (const fn of metadata.functions) {
     const tr = texts[fn.id];
-    if (!tr) continue;
+    if (!tr || typeof tr !== "object") continue;
     if (tr.description) fn.description = tr.description;
     for (const p of fn.parameters ?? []) if (tr.parameters?.[p.name]) p.description = tr.parameters[p.name];
   }

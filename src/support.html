@@ -9,6 +9,8 @@
         :root { color-scheme: light dark; }
         body { max-width: 720px; margin: 2em auto; padding: 0 1em; font: 15px/1.5 -apple-system, "Segoe UI", sans-serif; }
         code { font-family: Menlo, Consolas, monospace; }
+        table { border-collapse: collapse; }
+        th, td { text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid #8884; vertical-align: top; }
         nav { margin-bottom: 1.5em; }
         hr { margin: 3em 0; }
     </style>
@@ -22,9 +24,32 @@
         <h1>UnitsX</h1>
         <p>Calculate with physical units in Microsoft Excel: <code>u: A1*B1</code> returns e.g. <code>6 m³</code>.</p>
 
+        <h2 id="install">Installation</h2>
+        <p>Download the manifest: <a href="manifest.xml" download><b>manifest.xml</b></a>. The program files are loaded from this site, so updates arrive automatically.</p>
+        <ul>
+            <li><b>Excel for Mac:</b> copy the manifest to <code>~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/</code> (create the <code>wef</code> folder if needed), restart Excel, then <i>Home → Add-ins → Developer Add-ins → UnitsX</i>.</li>
+            <li><b>Excel on the web:</b> <i>Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in</i> → select the manifest.</li>
+            <li><b>Excel for Windows:</b> put the manifest into a shared folder, add its path under <i>File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs</i> (tick <i>Show in Menu</i>), restart Excel, then <i>Home → Add-ins → More Add-ins → Shared Folder → UnitsX</i>.</li>
+            <li><b>Organizations:</b> upload the manifest in the Microsoft 365 admin center under <i>Settings → Integrated apps</i>.</li>
+        </ul>
+        <p>Then type <code>u: 3 m^3/h * 2 h</code> into a cell → <code>6 m³</code>.</p>
+
         <h2>Help</h2>
         <p>A quick guide, the list of units and all settings are available in Excel under
             <b>Home → UnitsX Help</b>. The full documentation is in the <a href="__REPO_URL__">project repository</a>.</p>
+
+
+        <h2 id="function">Function UX.U – examples</h2>
+        <p><code>=UX.U("expression", value1, value2, …)</code> – <code>$1</code>, <code>$2</code> … in the expression stand for the following arguments. Excel with a German locale uses <code>;</code> instead of <code>,</code>.</p>
+        <table>
+            <tr><th>Cells</th><th>Formula</th><th>Result</th></tr>
+            <tr><td>A1 = <code>3 m^3/h</code>, B1 = <code>2 h</code></td><td><code>=UX.U("$1*$2",A1,B1)</code></td><td><code>6 m³</code></td></tr>
+            <tr><td>A1 = <code>3 m^3/h</code></td><td><code>=UX.U("to($1, l/min)",A1)</code></td><td><code>50 l / min</code></td></tr>
+            <tr><td>A2:A4 = <code>1 km</code>, <code>300 m</code>, <code>2 km</code></td><td><code>=UX.U("sum($1)",A2:A4)</code></td><td><code>3.3 km</code></td></tr>
+            <tr><td>A1 = <code>100 PS</code></td><td><code>=UX.U("to($1, kW)",A1)</code></td><td><code>73.549875 kW</code></td></tr>
+            <tr><td>–</td><td><code>=UX.U("to(20 °C, °F)")</code></td><td><code>68 °F</code></td></tr>
+        </table>
+        <p>Quicker: type <code>u: A1*B1</code> into a cell – UnitsX writes the formula for you.</p>
 
         <h2>Support</h2>
         <p>Please report questions and bugs via the <a href="__REPO_URL__/issues">project issues</a>.
@@ -48,9 +73,32 @@
         <h1>UnitsX</h1>
         <p>Rechnen mit physikalischen Einheiten in Microsoft Excel: <code>u: A1*B1</code> ergibt z. B. <code>6 m³</code>.</p>
 
+        <h2 id="installation">Installation</h2>
+        <p>Manifest herunterladen: <a href="manifest.xml" download><b>manifest.xml</b></a>. Die Programmdateien werden von dieser Seite geladen, Updates kommen also automatisch.</p>
+        <ul>
+            <li><b>Excel für Mac:</b> Manifest nach <code>~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/</code> kopieren (Ordner <code>wef</code> ggf. anlegen), Excel neu starten, dann <i>Start → Add-Ins → Entwickler-Add-Ins → UnitsX</i>.</li>
+            <li><b>Excel im Web:</b> <i>Start → Add-Ins → Weitere Add-Ins → Meine Add-Ins → Mein Add-In hochladen</i> → Manifest auswählen.</li>
+            <li><b>Excel für Windows:</b> Manifest in einen freigegebenen Ordner legen, dessen Pfad unter <i>Datei → Optionen → Trust Center → Einstellungen für das Trust Center → Kataloge vertrauenswürdiger Add-Ins</i> eintragen (<i>Im Menü anzeigen</i> aktivieren), Excel neu starten, dann <i>Start → Add-Ins → Weitere Add-Ins → Freigegebener Ordner → UnitsX</i>.</li>
+            <li><b>Firmen:</b> Manifest im Microsoft 365 Admin Center unter <i>Einstellungen → Integrierte Apps</i> hochladen.</li>
+        </ul>
+        <p>Danach <code>u: 3 m^3/h * 2 h</code> in eine Zelle tippen → <code>6 m³</code>.</p>
+
         <h2>Hilfe</h2>
         <p>Eine Kurzanleitung, die Einheitenliste und alle Einstellungen finden sich in Excel unter
             <b>Start → UnitsX-Hilfe</b>. Die ausführliche Beschreibung steht im <a href="__REPO_URL__/blob/main/README.de.md">Projekt-Repository</a>.</p>
+
+
+        <h2 id="funktion">Funktion UX.U – Beispiele</h2>
+        <p><code>=UX.U("Ausdruck"; Wert1; Wert2; …)</code> – <code>$1</code>, <code>$2</code> … im Ausdruck stehen für die folgenden Argumente. Im Ausdruck gilt Punkt als Dezimalzeichen und Komma als Trenner.</p>
+        <table>
+            <tr><th>Zellen</th><th>Formel</th><th>Ergebnis</th></tr>
+            <tr><td>A1 = <code>3 m^3/h</code>, B1 = <code>2 h</code></td><td><code>=UX.U("$1*$2";A1;B1)</code></td><td><code>6 m³</code></td></tr>
+            <tr><td>A1 = <code>3 m^3/h</code></td><td><code>=UX.U("to($1, l/min)";A1)</code></td><td><code>50 l / min</code></td></tr>
+            <tr><td>A2:A4 = <code>1 km</code>, <code>300 m</code>, <code>2 km</code></td><td><code>=UX.U("sum($1)";A2:A4)</code></td><td><code>3.3 km</code></td></tr>
+            <tr><td>A1 = <code>100 PS</code></td><td><code>=UX.U("to($1, kW)";A1)</code></td><td><code>73.549875 kW</code></td></tr>
+            <tr><td>–</td><td><code>=UX.U("to(20 °C, °F)")</code></td><td><code>68 °F</code></td></tr>
+        </table>
+        <p>Schneller: <code>u: A1*B1</code> in eine Zelle tippen – UnitsX schreibt die Formel selbst.</p>
 
         <h2>Support</h2>
         <p>Fragen und Fehlermeldungen bitte über die <a href="__REPO_URL__/issues">Issues des Projekts</a>.

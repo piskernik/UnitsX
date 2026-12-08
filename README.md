@@ -12,6 +12,31 @@ Office.js add-in for Excel (shared runtime) that enables calculations with units
 
 Formulas are shown with the English list separator `,`; Excel with a German locale uses `;`.
 
+## Installation
+
+UnitsX is not (yet) in the Microsoft Store. Install it with the manifest from GitHub Pages: **[manifest.xml](https://piskernik.github.io/UnitsX/manifest.xml)** (right-click → save). The program files are loaded from there, so updates arrive automatically.
+
+**Excel for Mac**
+
+1. Download the manifest.
+2. Copy it to `~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/` (create the `wef` folder if it does not exist). In Finder: *Go → Go to Folder…* and paste the path.
+3. Restart Excel, then *Home → Add-ins → Developer Add-ins* → **UnitsX**.
+
+**Excel on the web** (excel.office.com, also with a personal Microsoft account)
+
+1. Open a workbook, *Home → Add-ins → More Add-ins*.
+2. *My Add-ins → Upload My Add-in* → select the manifest file.
+
+**Excel for Windows**
+
+1. Share a folder (e.g. `\\PC-NAME\UnitsX`) and put the manifest into it.
+2. *File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs*: enter the share path as *Catalog Url*, add it and tick *Show in Menu*.
+3. Restart Excel, then *Home → Add-ins → More Add-ins → Shared Folder* → **UnitsX**.
+
+**Organizations:** an admin uploads the manifest in the Microsoft 365 admin center under *Settings → Integrated apps* and assigns it to users or groups.
+
+After installation: type `u: 3 m^3/h * 2 h` into a cell → `6 m³`. Help: *Home → UnitsX Help*. If the workbook should load UnitsX automatically next time, save it once after the first use.
+
 ## Usage
 
 ### Quick entry with `u:`
