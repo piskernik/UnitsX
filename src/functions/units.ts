@@ -168,6 +168,16 @@ export function evaluateUnits(expr: string, scope: Record<string, unknown> = {})
   return node.evaluate({ ...scope, ...UX_FUNCTIONS });
 }
 
+/** Ergibt der Text eine Größe mit Einheit (z. B. "3 m^3/h", "20 °C")? Reine Zahlen und Unbekanntes: nein. */
+export function isUnitText(text: string): boolean {
+  if (!/[A-Za-z°]/.test(text)) return false;
+  try {
+    return math.isUnit(evaluateUnits(preprocess(text)));
+  } catch {
+    return false;
+  }
+}
+
 export type Formatted =
   | { kind: "unit"; text: string; wert: number; einheit: string }
   | { kind: "number"; value: number }

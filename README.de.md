@@ -92,7 +92,7 @@ Normale Excel-Formeln mit UnitsX-Zellen liefern `#WERT!`, z. B. `=SUMME(C1:C3)` 
 - **Rechtsklick** auf die Zelle(n) → **UnitsX: Formel korrigieren**
 - oder **u: ⇄ Formel** (Ribbon, Tastenkürzel, Taskpane) – wandelt Fehlerformeln in der Auswahl mit um
 - oder bei offener Taskpane: Fehlerzelle auswählen bzw. Formel eingeben → oben erscheint ein **Korrekturvorschlag** mit „Übernehmen“
-- oder **automatisch bei der Eingabe** – Option in der Taskpane unter ⚙ Einstellungen, Standard aus. Greift nur, wenn die Formel einen Fehler liefert und mindestens eine verwendete Zelle ein UnitsX-Ergebnis mit Einheit (Entity) enthält. Die Einstellung gilt für das Add-in insgesamt, auch ohne geöffnete Taskpane.
+- oder **automatisch bei der Eingabe** – Option in der Taskpane unter ⚙ Einstellungen, Standard aus. Greift nur, wenn die Formel einen Fehler liefert, **jede** verwendete Zelle verwertbar ist – Zahl, leer, UnitsX-Ergebnis (Entity) oder Text mit gültiger Einheit wie `3 m^3/h` – und mindestens eine eine Einheit hat. Sonst (z. B. eine Zelle mit `5 Äpfel` oder ein Fehlerwert) bleibt die Formel unverändert; der Vorschlag in der Taskpane erscheint trotzdem. Die Einstellung gilt für das Add-in insgesamt, auch ohne geöffnete Taskpane.
 
 | Excel-Formel | wird zu |
 |---|---|

@@ -119,7 +119,17 @@ async function inspect(worksheetId: string, address: string): Promise<Hint | nul
   });
 }
 
-/** Enthält mindestens eine referenzierte Zelle eine UnitsX-Entity (Ergebnis mit Einheit)? */
+/** Prüfung aus dem Funktionen-Bundle (src/functions/functions.ts), sofern geladen. */
+function isUnitText(text: string): boolean {
+  const bridge = (globalThis as any).UnitsXBridge;
+  return typeof bridge?.isUnitText === "function" ? bridge.isUnitText(text) : false;
+}
+
+/**
+ * Automatisch korrigieren nur, wenn die UX.U-Formel sicher rechnen kann: jede referenzierte Zelle
+ * ist verwertbar (leer, Zahl, Wahrheitswert, UnitsX-Entity oder Text mit gültiger Einheit wie
+ * "3 m^3/h") und mindestens eine enthält eine Einheit. "5 Äpfel" oder Fehlerwerte verhindern sie.
+ */
 async function refersToUnits(hint: Hint): Promise<boolean> {
   const refs = uFormulaArgs(hint.suggestion).filter((a) => !a.startsWith('"') && !/^[+-]?[\d.]/.test(a));
   if (refs.length === 0) return false;
@@ -134,9 +144,33 @@ async function refersToUnits(hint: Hint): Promise<boolean> {
       return range;
     });
     await context.sync();
-    return ranges.some((r) =>
-      r.valuesAsJson.some((row) => row.some((v) => v.type === Excel.CellValueType.entity))
-    );
+    let hasUnit = false;
+    for (const r of ranges) {
+      for (const row of r.valuesAsJson) {
+        for (const v of row) {
+          switch (v.type) {
+            case Excel.CellValueType.entity:
+              hasUnit = true;
+              break;
+            case Excel.CellValueType.string: {
+              const text = String(v.basicValue).trim();
+              if (text === "") break;
+              if (!isUnitText(text)) return false; // z. B. "5 Äpfel"
+              hasUnit = true;
+              break;
+            }
+            case Excel.CellValueType.double:
+            case Excel.CellValueType.formattedNumber:
+            case Excel.CellValueType.boolean:
+            case Excel.CellValueType.empty:
+              break;
+            default:
+              return false; // Fehlerwerte und andere Datentypen
+          }
+        }
+      }
+    }
+    return hasUnit;
   });
 }
 

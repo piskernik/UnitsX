@@ -94,7 +94,7 @@ Ordinary Excel formulas with UnitsX cells return `#VALUE!`, e.g. `=SUM(C1:C3)` o
 - **Right-click** the cell(s) → **UnitsX: Fix formula**
 - or **u: ⇄ Formula** (ribbon, keyboard shortcut, task pane) – also converts faulty formulas in the selection
 - or with the task pane open: select the faulty cell or enter the formula → a **suggested fix** with “Apply” appears at the top
-- or **automatically on entry** – option in the task pane under ⚙ Settings, off by default. Only applies if the formula returns an error and at least one cell used contains a UnitsX result with a unit (entity). The setting applies to the add-in as a whole, also without the task pane open.
+- or **automatically on entry** – option in the task pane under ⚙ Settings, off by default. Only applies if the formula returns an error, **every** cell used is usable – a number, empty, a UnitsX result (entity) or text with a valid unit such as `3 m^3/h` – and at least one has a unit. Otherwise (e.g. a cell with `5 apples` or an error value) the formula is left alone; the suggestion in the task pane still appears. The setting applies to the add-in as a whole, also without the task pane open.
 
 | Excel formula | becomes |
 |---|---|

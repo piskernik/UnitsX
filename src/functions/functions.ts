@@ -1,4 +1,4 @@
-import { evaluateUnits, formatResult, math, preprocess } from "./units";
+import { evaluateUnits, formatResult, isUnitText, math, preprocess } from "./units";
 import { err, getLang } from "../i18n";
 
 /**
@@ -20,6 +20,12 @@ export function u(expr: string, values?: any[][][], invocation?: CustomFunctions
     throw new CustomFunctions.Error(CustomFunctions.ErrorCode.invalidValue, (e as Error).message);
   }
 }
+
+/**
+ * Brücke zur Taskpane (gleiche Shared Runtime, aber eigenes Bundle): die automatische Korrektur
+ * prüft damit, ob Textzellen Einheiten enthalten, ohne math.js ein zweites Mal zu laden.
+ */
+(globalThis as any).UnitsXBridge = { isUnitText };
 
 /**
  * Feldnamen der Entity je Sprache. Immer beide Sätze liefern: Formeln wie =C1.Wert oder =C1.Value
