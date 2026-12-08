@@ -20,7 +20,7 @@ master() {
     -compose CopyOpacity -composite "PNG32:$TMP/$1.master.png"
 }
 
-resize() { # svg größe ziel
+resize() { # svg größe ziel (relativ zu assets/)
   magick "$TMP/$1.master.png" -filter Lanczos -resize "$2x$2" "PNG32:$OUT/$3"
 }
 
@@ -38,4 +38,7 @@ resize unitsx.svg 80 logo.png
 resize edit-small.svg 16 edit-16.png
 for s in 32 80; do resize edit.svg "$s" "edit-$s.png"; done
 
-echo "Icons nach assets/ geschrieben."
+# Store-Icon (Partner Center), nicht Teil des Add-ins
+resize unitsx.svg 300 ../design/store/icon-300.png
+
+echo "Icons nach assets/ und design/store/ geschrieben."

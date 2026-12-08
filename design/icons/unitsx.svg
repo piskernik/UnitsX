@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- UnitsX: U mit hochgestelltem x (Exponent wie in m^3) -->
+  <!-- UnitsX: kleines u mit hochgestelltem x (Exponent wie in m³), deutlich getrennt -->
   <rect x="2" y="2" width="60" height="60" rx="13" fill="#0F7B6C"/>
-  <path d="M15 17 V36 a11 11 0 0 0 22 0 V17" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M42 12 L53 23 M53 12 L42 23" fill="none" stroke="#B8F0E4" stroke-width="4.5" stroke-linecap="round"/>
-  <path d="M14 54 H50" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round"/>
+  <path d="M13 25 V37.5 a9.5 9.5 0 0 0 19 0 V25 M32 25 V47" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M41 12.5 L51.5 23 M51.5 12.5 L41 23" fill="none" stroke="#B8F0E4" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M13 55 H51" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round"/>
 </svg>

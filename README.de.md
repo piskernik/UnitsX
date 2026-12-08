@@ -229,12 +229,14 @@ Voraussetzungen: Node (LTS, über fnm), Excel für Microsoft 365 (Desktop).
 
 ```sh
 npm install
-npm start          # Build, Dev-Server auf https://localhost:3000, Sideloading
+npm start          # Dev-Manifest, Build, Dev-Server auf https://localhost:3000, Sideloading
 npm stop
 npm run build      # Produktions-Build nach dist/
 npm run validate   # Manifest prüfen
 npm run icons      # Icons aus design/icons/*.svg nach assets/ rendern (macOS, ImageMagick)
 ```
+
+**Dev- und veröffentlichte Version:** `manifest.xml` ist das Manifest der veröffentlichten Version (GitHub Pages / Store, ID `d50bf9af-…`). `npm start` erzeugt daraus `manifest.dev.xml` (`scripts/dev-manifest.js`) mit eigener ID und dem Namen **UnitsX Dev** (Ribbon-Gruppe „UnitsX Dev“). Beide Versionen nicht gleichzeitig in Excel laden – beide nutzen den Funktions-Namespace `UX` und schreiben `u:`-Eingaben um. Mappen, die mit einer Version gespeichert wurden, verweisen auf deren ID.
 
 Wichtig unter macOS:
 
@@ -264,7 +266,9 @@ Wichtig unter macOS:
 | `src/shortcuts.json` | Tastenkürzel (über `ExtendedOverrides` im Manifest) |
 | `src/support.html` | Support- und Datenschutzseite (`SupportUrl`), Repository-Link wird beim Build eingesetzt |
 | `.github/workflows/pages.yml` | Build und Veröffentlichung auf GitHub Pages |
-| `manifest.xml` | XML-Manifest (Namespace `UX`) |
+| `manifest.xml` | XML-Manifest der veröffentlichten Version (Namespace `UX`), Englisch mit deutschen Overrides |
+| `scripts/dev-manifest.js` | Erzeugt `manifest.dev.xml` (eigene ID, „UnitsX Dev“) für `npm start` |
+| `docs/store-listing.md`, `design/store/` | Store-Texte, Testhinweise, Screenshot-Plan, Icon 300 × 300 |
 | `webpack.config.js` | Build; enthält Workaround für den `functions.json`-Conflict des Metadaten-Plugins im Watch-Modus |
 
 ## Deployment

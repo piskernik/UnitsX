@@ -162,7 +162,7 @@ module.exports = async (env, options) => {
             },
           },
           {
-            from: "manifest*.xml",
+            from: "manifest.xml", // nicht manifest.dev.xml (nur lokal, siehe scripts/dev-manifest.js)
             to: "[name]" + "[ext]",
             transform(content) {
               if (dev) {
