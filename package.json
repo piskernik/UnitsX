@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Excel-Add-in: Rechnen mit physikalischen Einheiten (UX.U)",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "build": "webpack --mode production",
     "icons": "sh design/icons/render.sh",

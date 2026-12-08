@@ -222,3 +222,7 @@ Das veröffentlichte Manifest hat dieselbe Add-in-ID wie das Dev-Manifest. Zum T
 ## Offen
 
 - (derzeit nichts)
+
+## Lizenz
+
+[MIT](LICENSE) © 2026 Piskernik Engineering
