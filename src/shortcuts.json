@@ -1,0 +1,18 @@
+{
+  "actions": [
+    {
+      "id": "EDITASTEXT",
+      "type": "ExecuteFunction",
+      "name": "UnitsX: u: ⇄ Formel umschalten"
+    }
+  ],
+  "shortcuts": [
+    {
+      "action": "EDITASTEXT",
+      "key": {
+        "default": "Ctrl+Alt+Shift+U",
+        "mac": "Command+Shift+U"
+      }
+    }
+  ]
+}

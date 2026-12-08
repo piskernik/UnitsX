@@ -1,0 +1,374 @@
+/* Farben: hell als Standard, dunkel über System (prefers-color-scheme) oder Office-Design (data-theme, taskpane.ts) */
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #242424;
+  --muted-bg: #f3f3f3;
+  --code-bg: #f5f5f5;
+  --accent: #217346;
+  --accent-hover: #1a5c38;
+  --ok-bg: #e6f4ea;
+  --error-bg: #fde7e9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1f1f1f;
+    --fg: #e6e6e6;
+    --muted-bg: #2d2d2d;
+    --code-bg: #2a2a2a;
+    --accent: #3a9d68;
+    --accent-hover: #4bb37b;
+    --ok-bg: #1e3a2a;
+    --error-bg: #4a2327;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #1f1f1f;
+  --fg: #e6e6e6;
+  --muted-bg: #2d2d2d;
+  --code-bg: #2a2a2a;
+  --accent: #3a9d68;
+  --accent-hover: #4bb37b;
+  --ok-bg: #1e3a2a;
+  --error-bg: #4a2327;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--muted-bg);
+}
+
+h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+h2 {
+  margin: 16px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+main {
+  padding: 4px 16px 16px;
+}
+
+code,
+pre {
+  font-family: Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+pre {
+  margin: 4px 0;
+  padding: 6px 8px;
+  background: var(--code-bg);
+  border-radius: 4px;
+  white-space: pre-wrap;
+}
+
+ul {
+  padding-left: 18px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+td {
+  padding: 3px 6px 3px 0;
+  vertical-align: top;
+}
+
+button {
+  margin: 4px 0;
+  padding: 6px 12px;
+  font: inherit;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--accent-hover);
+}
+
+.row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 4px 0;
+  padding: 6px 8px;
+  font: 13px Menlo, Consolas, monospace;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+  border-radius: 4px;
+  resize: vertical;
+}
+
+textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+button.secondary {
+  color: var(--fg);
+  background: var(--code-bg);
+  border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent);
+}
+
+button.secondary:hover {
+  background: var(--muted-bg);
+}
+
+.preview {
+  min-height: 1.2em;
+  font: 11px Menlo, Consolas, monospace;
+  opacity: 0.8;
+  word-break: break-all;
+}
+
+.preview.error {
+  color: #d13438;
+  opacity: 1;
+}
+
+input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  font: 12px Menlo, Consolas, monospace;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--muted-bg);
+  border-color: color-mix(in srgb, var(--fg) 30%, transparent);
+  border-radius: 4px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.chips button {
+  margin: 0;
+  padding: 3px 8px;
+  font: 12px Menlo, Consolas, monospace;
+  color: var(--fg);
+  background: var(--code-bg);
+  border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent);
+}
+
+.chips button:hover {
+  background: var(--muted-bg);
+}
+
+.hint {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.result {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.result ul {
+  margin: 4px 0;
+}
+
+/* Status oben rechts: Punkt + Kurztext, Details im Tooltip */
+.status {
+  margin-left: auto;
+  font-size: 12px;
+  opacity: 0.85;
+  cursor: default;
+}
+
+.status::before {
+  content: "●";
+  margin-right: 4px;
+  color: #999;
+}
+
+.status.ok::before {
+  color: var(--accent);
+}
+
+.status.error {
+  cursor: pointer;
+}
+
+.status.error::before {
+  color: #d13438;
+}
+
+/* Reiter */
+.tabs {
+  display: flex;
+  gap: 2px;
+  margin: 8px 0 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
+}
+
+.tabs button {
+  margin: 0;
+  padding: 6px 10px;
+  color: var(--fg);
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  opacity: 0.7;
+}
+
+.tabs button:hover {
+  background: var(--muted-bg);
+}
+
+.tabs button.active {
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+  opacity: 1;
+}
+
+.tab[hidden] {
+  display: none;
+}
+
+.target {
+  margin: 4px 0;
+}
+
+.info {
+  margin-left: 4px;
+  font-weight: normal;
+  opacity: 0.6;
+  cursor: help;
+}
+
+/* Aufklappbare Abschnitte */
+details.acc {
+  margin: 6px 0;
+  border: 1px solid color-mix(in srgb, var(--fg) 15%, transparent);
+  border-radius: 4px;
+}
+
+details.acc > summary {
+  padding: 6px 10px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--muted-bg);
+}
+
+details.acc[open] > summary {
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 15%, transparent);
+}
+
+details.acc > :not(summary) {
+  margin-left: 10px;
+  margin-right: 10px;
+}
+
+#tab-settings details.acc {
+  margin-top: 20px;
+}
+
+table.grid th {
+  text-align: left;
+  font-weight: 600;
+  padding: 3px 6px 3px 0;
+}
+
+table.grid td,
+table.grid th {
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
+}
+
+/* Einheitenliste */
+input[type="search"] {
+  box-sizing: border-box;
+  width: calc(100% - 20px);
+  margin-top: 4px;
+  padding: 5px 8px;
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+  border-radius: 4px;
+}
+
+.unit-list {
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 6px 10px 10px;
+  font-size: 12px;
+}
+
+.unit-group {
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.unit-row {
+  display: flex;
+  gap: 8px;
+  padding: 1px 0;
+}
+
+.unit-row code {
+  flex: 0 0 90px;
+}
+
+.fix-hint {
+  margin: 8px 0 16px;
+  padding: 8px 10px;
+  border-left: 4px solid var(--accent);
+  background: var(--muted-bg);
+}
+
+.fix-hint > div {
+  margin: 4px 0;
+}
+
+.fix-hint code {
+  word-break: break-all;
+}
+
+label.check {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 8px 0 2px;
+}
+
+details.acc > table {
+  width: calc(100% - 20px);
+}
