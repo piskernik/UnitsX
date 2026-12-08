@@ -13,6 +13,8 @@
         th, td { text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid #8884; vertical-align: top; }
         nav { margin-bottom: 1.5em; }
         hr { margin: 3em 0; }
+        pre { background: #8881; padding: 6px 8px; border-radius: 4px; white-space: pre-wrap; word-break: break-all; }
+        li { margin: 4px 0; }
     </style>
 </head>
 
@@ -26,12 +28,37 @@
 
         <h2 id="install">Installation</h2>
         <p>Download the manifest: <a href="manifest.xml" download><b>manifest.xml</b></a>. The program files are loaded from this site, so updates arrive automatically.</p>
-        <ul>
-            <li><b>Excel for Mac:</b> copy the manifest to <code>~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/</code> (create the <code>wef</code> folder if needed), restart Excel, then <i>Home → Add-ins → Developer Add-ins → UnitsX</i>.</li>
-            <li><b>Excel on the web:</b> <i>Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in</i> → select the manifest.</li>
-            <li><b>Excel for Windows:</b> put the manifest into a shared folder, add its path under <i>File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs</i> (tick <i>Show in Menu</i>), restart Excel, then <i>Home → Add-ins → More Add-ins → Shared Folder → UnitsX</i>.</li>
-            <li><b>Organizations:</b> upload the manifest in the Microsoft 365 admin center under <i>Settings → Integrated apps</i>.</li>
-        </ul>
+        <h3>Excel for Windows (desktop)</h3>
+        <p>Excel for Windows loads add-ins from your own manifests only via a <b>shared folder</b> (network path such as <code>\\PC-NAME\UnitsX</code>), not from a local path or a web address.</p>
+        <ol>
+            <li><b>Create a folder and download the manifest</b> – in PowerShell (Start → “PowerShell”):
+                <pre>New-Item -ItemType Directory -Force C:\UnitsX
+Invoke-WebRequest https://piskernik.github.io/UnitsX/manifest.xml -OutFile C:\UnitsX\manifest.xml
+hostname</pre>
+                <code>hostname</code> shows the computer name, e.g. <code>DESKTOP-ABC123</code>.</li>
+            <li><b>Share the folder:</b> right-click <code>C:\UnitsX</code> → <i>Properties</i> → <i>Sharing</i> → <i>Share…</i> → <i>Share</i> → <i>Done</i>. Note the network path, e.g. <code>\\DESKTOP-ABC123\UnitsX</code>.</li>
+            <li><b>Trust Center:</b> <i>File → Options → Trust Center → Trust Center Settings… → Trusted Add-in Catalogs</i> → enter the network path as <i>Catalog Url</i> → <i>Add catalog</i> → tick <i>Show in Menu</i> → <i>OK</i>, <i>OK</i>.</li>
+            <li><b>Restart Excel completely</b> (if needed: <code>Stop-Process -Name EXCEL -Force</code>).</li>
+            <li><b>Insert:</b> <i>Home → Add-ins → More Add-ins</i> → <b>SHARED FOLDER</b> → <b>UnitsX</b> → <i>Add</i>.</li>
+        </ol>
+        <p>Old version after an update? Close Excel and run <code>Remove-Item "$env:LOCALAPPDATA\Microsoft\Office\16.0\Wef\*" -Recurse -Force</code>.</p>
+
+        <h3>Excel for Mac (desktop)</h3>
+        <ol>
+            <li>In Terminal:
+                <pre>mkdir -p ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef
+curl -o ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/UnitsX.manifest.xml https://piskernik.github.io/UnitsX/manifest.xml</pre>
+                Or download the manifest and copy it via Finder (<i>Go → Go to Folder…</i>) into <code>~/Library/Containers/com.microsoft.Excel/Data/Documents/wef</code>.</li>
+            <li>Quit Excel with ⌘Q and start it again.</li>
+            <li><i>Home → Add-ins</i> → <b>Developer Add-ins</b> → <b>UnitsX</b>.</li>
+        </ol>
+        <p>Old version after an update? Quit Excel and run <code>rm -rf ~/Library/Containers/com.microsoft.Excel/Data/Library/Application\ Support/Microsoft/Office/16.0/Wef/*</code>.</p>
+
+        <h3>Excel on the web</h3>
+        <p><i>Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in</i> → select the downloaded manifest.</p>
+
+        <h3>Organizations</h3>
+        <p>An admin uploads the manifest in the Microsoft 365 admin center under <i>Settings → Integrated apps</i>.</p>
         <p>Then type <code>u: 3 m^3/h * 2 h</code> into a cell → <code>6 m³</code>.</p>
 
         <h2>Help</h2>
@@ -75,12 +102,37 @@
 
         <h2 id="installation">Installation</h2>
         <p>Manifest herunterladen: <a href="manifest.xml" download><b>manifest.xml</b></a>. Die Programmdateien werden von dieser Seite geladen, Updates kommen also automatisch.</p>
-        <ul>
-            <li><b>Excel für Mac:</b> Manifest nach <code>~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/</code> kopieren (Ordner <code>wef</code> ggf. anlegen), Excel neu starten, dann <i>Start → Add-Ins → Entwickler-Add-Ins → UnitsX</i>.</li>
-            <li><b>Excel im Web:</b> <i>Start → Add-Ins → Weitere Add-Ins → Meine Add-Ins → Mein Add-In hochladen</i> → Manifest auswählen.</li>
-            <li><b>Excel für Windows:</b> Manifest in einen freigegebenen Ordner legen, dessen Pfad unter <i>Datei → Optionen → Trust Center → Einstellungen für das Trust Center → Kataloge vertrauenswürdiger Add-Ins</i> eintragen (<i>Im Menü anzeigen</i> aktivieren), Excel neu starten, dann <i>Start → Add-Ins → Weitere Add-Ins → Freigegebener Ordner → UnitsX</i>.</li>
-            <li><b>Firmen:</b> Manifest im Microsoft 365 Admin Center unter <i>Einstellungen → Integrierte Apps</i> hochladen.</li>
-        </ul>
+        <h3>Excel für Windows (Desktop)</h3>
+        <p>Excel für Windows lädt Add-ins aus eigenen Manifesten nur über einen <b>freigegebenen Ordner</b> (Netzwerkpfad wie <code>\\PC-NAME\UnitsX</code>), nicht aus einem lokalen Pfad oder von einer Webadresse.</p>
+        <ol>
+            <li><b>Ordner anlegen und Manifest herunterladen</b> – in PowerShell (Start → „PowerShell“):
+                <pre>New-Item -ItemType Directory -Force C:\UnitsX
+Invoke-WebRequest https://piskernik.github.io/UnitsX/manifest.xml -OutFile C:\UnitsX\manifest.xml
+hostname</pre>
+                <code>hostname</code> zeigt den Computernamen, z. B. <code>DESKTOP-ABC123</code>.</li>
+            <li><b>Ordner freigeben:</b> Rechtsklick auf <code>C:\UnitsX</code> → <i>Eigenschaften</i> → <i>Freigabe</i> → <i>Freigeben…</i> → <i>Freigeben</i> → <i>Fertig</i>. Netzwerkpfad notieren, z. B. <code>\\DESKTOP-ABC123\UnitsX</code>.</li>
+            <li><b>Trust Center:</b> <i>Datei → Optionen → Trust Center → Einstellungen für das Trust Center… → Kataloge vertrauenswürdiger Add-Ins</i> → Netzwerkpfad als <i>Katalog-URL</i> eintragen → <i>Katalog hinzufügen</i> → <i>Im Menü anzeigen</i> anhaken → <i>OK</i>, <i>OK</i>.</li>
+            <li><b>Excel vollständig neu starten</b> (falls nötig: <code>Stop-Process -Name EXCEL -Force</code>).</li>
+            <li><b>Einfügen:</b> <i>Start → Add-Ins → Weitere Add-Ins</i> → <b>FREIGEGEBENER ORDNER</b> → <b>UnitsX</b> → <i>Hinzufügen</i>.</li>
+        </ol>
+        <p>Nach einem Update noch die alte Version? Excel schließen und <code>Remove-Item "$env:LOCALAPPDATA\Microsoft\Office\16.0\Wef\*" -Recurse -Force</code> ausführen.</p>
+
+        <h3>Excel für Mac (Desktop)</h3>
+        <ol>
+            <li>Im Terminal:
+                <pre>mkdir -p ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef
+curl -o ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/UnitsX.manifest.xml https://piskernik.github.io/UnitsX/manifest.xml</pre>
+                Oder Manifest herunterladen und im Finder (<i>Gehe zu → Gehe zum Ordner …</i>) nach <code>~/Library/Containers/com.microsoft.Excel/Data/Documents/wef</code> kopieren.</li>
+            <li>Excel mit ⌘Q beenden und neu starten.</li>
+            <li><i>Start → Add-Ins</i> → <b>Entwickler-Add-Ins</b> → <b>UnitsX</b>.</li>
+        </ol>
+        <p>Nach einem Update noch die alte Version? Excel beenden und <code>rm -rf ~/Library/Containers/com.microsoft.Excel/Data/Library/Application\ Support/Microsoft/Office/16.0/Wef/*</code> ausführen.</p>
+
+        <h3>Excel im Web</h3>
+        <p><i>Start → Add-Ins → Weitere Add-Ins → Meine Add-Ins → Mein Add-In hochladen</i> → heruntergeladenes Manifest auswählen.</p>
+
+        <h3>Firmen</h3>
+        <p>Ein Admin lädt das Manifest im Microsoft 365 Admin Center unter <i>Einstellungen → Integrierte Apps</i> hoch.</p>
         <p>Danach <code>u: 3 m^3/h * 2 h</code> in eine Zelle tippen → <code>6 m³</code>.</p>
 
         <h2>Hilfe</h2>

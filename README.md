@@ -16,22 +16,63 @@ Formulas are shown with the English list separator `,`; Excel with a German loca
 
 UnitsX is not (yet) in the Microsoft Store. Install it with the manifest from GitHub Pages: **[manifest.xml](https://piskernik.github.io/UnitsX/manifest.xml)** (right-click → save). The program files are loaded from there, so updates arrive automatically.
 
-**Excel for Mac**
+**Excel for Windows (desktop)**
+
+Excel for Windows loads add-ins from your own manifests only via a **shared folder** (network path such as `\\PC-NAME\UnitsX`) – not from a local path like `C:\UnitsX` or from a web address.
+
+1. **Create a folder and download the manifest.** Open **PowerShell** (Start → type “PowerShell”) and enter:
+   ```powershell
+   New-Item -ItemType Directory -Force C:\UnitsX
+   Invoke-WebRequest https://piskernik.github.io/UnitsX/manifest.xml -OutFile C:\UnitsX\manifest.xml
+   hostname
+   ```
+   `hostname` shows the computer name, e.g. `DESKTOP-ABC123`.
+2. **Share the folder.** In File Explorer, right-click `C:\UnitsX` → *Properties* → tab *Sharing* → *Share…* → keep your own user → *Share* → *Done*. The network path is shown, e.g. `\\DESKTOP-ABC123\UnitsX`.
+3. **Register the folder in Excel as a trusted catalog.** *File → Options → Trust Center → Trust Center Settings… → Trusted Add-in Catalogs*:
+   - *Catalog Url*: the network path from step 2, e.g. `\\DESKTOP-ABC123\UnitsX`
+   - click *Add catalog*
+   - tick *Show in Menu* for the new entry
+   - close both dialogs with *OK*
+4. **Restart Excel completely.** Close all Excel windows; if in doubt, end remaining processes in PowerShell:
+   ```powershell
+   Stop-Process -Name EXCEL -Force -ErrorAction SilentlyContinue
+   ```
+5. **Insert the add-in.** Open a workbook → *Home → Add-ins → More Add-ins* (older versions: *Insert → My Add-ins*) → tab **SHARED FOLDER** → **UnitsX** → *Add*. The *Home* tab now shows the group **UnitsX**. If it is missing in another workbook, insert it again the same way.
+
+Troubleshooting:
+
+- *UnitsX does not appear under “Shared Folder”:* is *Show in Menu* ticked, is the catalog a network path (`\\…`), and was Excel really closed completely?
+- *An old version keeps loading after an update:* close Excel and clear the Office add-in cache:
+  ```powershell
+  Stop-Process -Name EXCEL -Force -ErrorAction SilentlyContinue
+  Remove-Item "$env:LOCALAPPDATA\Microsoft\Office\16.0\Wef\*" -Recurse -Force
+  ```
+- *Uninstall:* remove the catalog entry in the Trust Center, delete `C:\UnitsX` and stop sharing it.
+
+**Excel for Mac (desktop)**
+
+1. **Copy the manifest into Excel's add-in folder.** In **Terminal** (Spotlight → “Terminal”):
+   ```sh
+   mkdir -p ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef
+   curl -o ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/UnitsX.manifest.xml https://piskernik.github.io/UnitsX/manifest.xml
+   ```
+   Without Terminal: download the manifest, in Finder choose *Go → Go to Folder…*, paste `~/Library/Containers/com.microsoft.Excel/Data/Documents/wef` (create the `wef` folder in `Documents` if it is missing) and copy the file into it.
+2. **Restart Excel** with ⌘Q (closing the window is not enough).
+3. **Insert the add-in.** Open a workbook → *Home → Add-ins* → **Developer Add-ins** → **UnitsX**. The *Home* tab now shows the group **UnitsX**.
+
+Troubleshooting:
+
+- *An old version keeps loading after an update:* quit Excel with ⌘Q and clear the cache:
+  ```sh
+  rm -rf ~/Library/Containers/com.microsoft.Excel/Data/Library/Application\ Support/Microsoft/Office/16.0/Wef/*
+  ```
+- *Uninstall:* delete `UnitsX.manifest.xml` from the `wef` folder and restart Excel.
+
+**Excel on the web** (excel.cloud.microsoft, also with a personal Microsoft account)
 
 1. Download the manifest.
-2. Copy it to `~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/` (create the `wef` folder if it does not exist). In Finder: *Go → Go to Folder…* and paste the path.
-3. Restart Excel, then *Home → Add-ins → Developer Add-ins* → **UnitsX**.
-
-**Excel on the web** (excel.office.com, also with a personal Microsoft account)
-
-1. Open a workbook, *Home → Add-ins → More Add-ins*.
-2. *My Add-ins → Upload My Add-in* → select the manifest file.
-
-**Excel for Windows**
-
-1. Share a folder (e.g. `\\PC-NAME\UnitsX`) and put the manifest into it.
-2. *File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs*: enter the share path as *Catalog Url*, add it and tick *Show in Menu*.
-3. Restart Excel, then *Home → Add-ins → More Add-ins → Shared Folder* → **UnitsX**.
+2. Open a workbook → *Home → Add-ins → More Add-ins* → *My Add-ins* → *Upload My Add-in* → select the manifest file → *Upload*.
+3. Uploaded add-ins may only stay active for the current session; if UnitsX is missing later, upload it again.
 
 **Organizations:** an admin uploads the manifest in the Microsoft 365 admin center under *Settings → Integrated apps* and assigns it to users or groups.
 
