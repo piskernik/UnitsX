@@ -5,7 +5,11 @@
   <ProviderName>Piskernik Engineering</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="UnitsX"/>
-  <Description DefaultValue="SI Unit Support for Excel"/>
+  <Description DefaultValue="Calculate with physical units in Excel">
+    <Override Locale="de-DE" Value="Rechnen mit physikalischen Einheiten in Excel"/>
+    <Override Locale="de-AT" Value="Rechnen mit physikalischen Einheiten in Excel"/>
+    <Override Locale="de-CH" Value="Rechnen mit physikalischen Einheiten in Excel"/>
+  </Description>
   <IconUrl DefaultValue="https://localhost:3000/assets/icon-32.png"/>
   <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/icon-64.png"/>
   <SupportUrl DefaultValue="https://localhost:3000/support.html"/>
@@ -124,23 +128,59 @@
       </bt:Images>
       <bt:Urls>
         <bt:Url id="Functions.Script.Url" DefaultValue="https://localhost:3000/functions.js"/>
-        <bt:Url id="Functions.Metadata.Url" DefaultValue="https://localhost:3000/functions.json"/>
+        <bt:Url id="Functions.Metadata.Url" DefaultValue="https://localhost:3000/functions.json">
+          <bt:Override Locale="de-DE" Value="https://localhost:3000/functions-de.json"/>
+          <bt:Override Locale="de-AT" Value="https://localhost:3000/functions-de.json"/>
+          <bt:Override Locale="de-CH" Value="https://localhost:3000/functions-de.json"/>
+        </bt:Url>
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://go.microsoft.com/fwlink/?LinkId=276812"/>
         <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/taskpane.html"/>
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="Functions.Namespace" DefaultValue="UX"/>
-        <bt:String id="GetStarted.Title" DefaultValue="UnitsX: Rechnen mit Einheiten"/>
+        <bt:String id="GetStarted.Title" DefaultValue="UnitsX: calculate with units">
+          <bt:Override Locale="de-DE" Value="UnitsX: Rechnen mit Einheiten"/>
+          <bt:Override Locale="de-AT" Value="UnitsX: Rechnen mit Einheiten"/>
+          <bt:Override Locale="de-CH" Value="UnitsX: Rechnen mit Einheiten"/>
+        </bt:String>
         <bt:String id="CommandsGroup.Label" DefaultValue="UnitsX"/>
-        <bt:String id="TaskpaneButton.Label" DefaultValue="UnitsX-Hilfe"/>
-        <bt:String id="EditButton.Label" DefaultValue="u: ⇄ Formel"/>
-        <bt:String id="FixButton.Label" DefaultValue="UnitsX: Formel korrigieren"/>
+        <bt:String id="TaskpaneButton.Label" DefaultValue="UnitsX Help">
+          <bt:Override Locale="de-DE" Value="UnitsX-Hilfe"/>
+          <bt:Override Locale="de-AT" Value="UnitsX-Hilfe"/>
+          <bt:Override Locale="de-CH" Value="UnitsX-Hilfe"/>
+        </bt:String>
+        <bt:String id="EditButton.Label" DefaultValue="u: ⇄ Formula">
+          <bt:Override Locale="de-DE" Value="u: ⇄ Formel"/>
+          <bt:Override Locale="de-AT" Value="u: ⇄ Formel"/>
+          <bt:Override Locale="de-CH" Value="u: ⇄ Formel"/>
+        </bt:String>
+        <bt:String id="FixButton.Label" DefaultValue="UnitsX: Fix formula">
+          <bt:Override Locale="de-DE" Value="UnitsX: Formel korrigieren"/>
+          <bt:Override Locale="de-AT" Value="UnitsX: Formel korrigieren"/>
+          <bt:Override Locale="de-CH" Value="UnitsX: Formel korrigieren"/>
+        </bt:String>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="GetStarted.Description" DefaultValue="UnitsX ist geladen. In eine Zelle z. B. u: A1*B1 eingeben. Hilfe unter Start → UnitsX-Hilfe."/>
-        <bt:String id="TaskpaneButton.Tooltip" DefaultValue="Zeigt Syntax und Beispiele für UnitsX"/>
-        <bt:String id="EditButton.Tooltip" DefaultValue="Schaltet die Auswahl um: UX.U-Formeln werden zu u:-Text zum Bearbeiten, u:-Texte wieder zu Formeln, fehlerhafte Excel-Formeln (#WERT!) mit UnitsX-Zellen zu UX.U."/>
-        <bt:String id="FixButton.Tooltip" DefaultValue="Wandelt Excel-Formeln mit Fehler (z. B. =SUMME(C1:C3) über UnitsX-Zellen) in UX.U-Formeln um."/>
+        <bt:String id="GetStarted.Description" DefaultValue="UnitsX is loaded. Type e.g. u: A1*B1 into a cell. Help: Home → UnitsX Help.">
+          <bt:Override Locale="de-DE" Value="UnitsX ist geladen. In eine Zelle z. B. u: A1*B1 eingeben. Hilfe unter Start → UnitsX-Hilfe."/>
+          <bt:Override Locale="de-AT" Value="UnitsX ist geladen. In eine Zelle z. B. u: A1*B1 eingeben. Hilfe unter Start → UnitsX-Hilfe."/>
+          <bt:Override Locale="de-CH" Value="UnitsX ist geladen. In eine Zelle z. B. u: A1*B1 eingeben. Hilfe unter Start → UnitsX-Hilfe."/>
+        </bt:String>
+        <bt:String id="TaskpaneButton.Tooltip" DefaultValue="Shows syntax, examples and settings for UnitsX">
+          <bt:Override Locale="de-DE" Value="Zeigt Syntax, Beispiele und Einstellungen für UnitsX"/>
+          <bt:Override Locale="de-AT" Value="Zeigt Syntax, Beispiele und Einstellungen für UnitsX"/>
+          <bt:Override Locale="de-CH" Value="Zeigt Syntax, Beispiele und Einstellungen für UnitsX"/>
+        </bt:String>
+        <bt:String id="EditButton.Tooltip" DefaultValue="Toggles the selection: UX.U formulas become u: text for editing, u: texts become formulas again, faulty Excel formulas (#VALUE!) with UnitsX cells become UX.U.">
+          <bt:Override Locale="de-DE" Value="Schaltet die Auswahl um: UX.U-Formeln werden zu u:-Text zum Bearbeiten, u:-Texte wieder zu Formeln, fehlerhafte Excel-Formeln (#WERT!) mit UnitsX-Zellen zu UX.U."/>
+          <bt:Override Locale="de-AT" Value="Schaltet die Auswahl um: UX.U-Formeln werden zu u:-Text zum Bearbeiten, u:-Texte wieder zu Formeln, fehlerhafte Excel-Formeln (#WERT!) mit UnitsX-Zellen zu UX.U."/>
+          <bt:Override Locale="de-CH" Value="Schaltet die Auswahl um: UX.U-Formeln werden zu u:-Text zum Bearbeiten, u:-Texte wieder zu Formeln, fehlerhafte Excel-Formeln (#WERT!) mit UnitsX-Zellen zu UX.U."/>
+        </bt:String>
+        <bt:String id="FixButton.Tooltip" DefaultValue="Converts Excel formulas with errors (e.g. =SUM(C1:C3) over UnitsX cells) into UX.U formulas.">
+          <bt:Override Locale="de-DE" Value="Wandelt Excel-Formeln mit Fehler (z. B. =SUMME(C1:C3) über UnitsX-Zellen) in UX.U-Formeln um."/>
+          <bt:Override Locale="de-AT" Value="Wandelt Excel-Formeln mit Fehler (z. B. =SUMME(C1:C3) über UnitsX-Zellen) in UX.U-Formeln um."/>
+          <bt:Override Locale="de-CH" Value="Wandelt Excel-Formeln mit Fehler (z. B. =SUMME(C1:C3) über UnitsX-Zellen) in UX.U-Formeln um."/>
+        </bt:String>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>

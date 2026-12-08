@@ -3,7 +3,7 @@
     {
       "id": "EDITASTEXT",
       "type": "ExecuteFunction",
-      "name": "UnitsX: u: ⇄ Formel umschalten"
+      "name": "UnitsX: Toggle u: ⇄ formula"
     }
   ],
   "shortcuts": [

@@ -9,6 +9,8 @@
  * - Innerhalb von "…"-Stringliteralen wird nichts ersetzt.
  */
 
+import { err } from "../i18n";
+
 export const PREFIX = /^\s*u:\s*/i;
 
 const SHEET = String.raw`(?:'(?:[^']|'')+'|[A-Za-z_\u00C0-\u024F][\w.\u00C0-\u024F]*)!`;
@@ -61,7 +63,7 @@ export function toUFormula(text: string): string | null {
 function buildUFormula(expr: string, refs: string[]): string {
   const literal = expr.replace(/"/g, '""');
   if (literal.length > MAX_LITERAL) {
-    throw new Error(`Ausdruck zu lang (${literal.length} > ${MAX_LITERAL} Zeichen)`);
+    throw err("err.tooLong", { len: literal.length, max: MAX_LITERAL });
   }
   return `=UX.U("${literal}"${refs.map((r) => "," + r).join("")})`;
 }
@@ -148,8 +150,8 @@ function translateExcel(formula: string, start: number, whole: boolean): string 
   const ph = placeholders();
   const finish = (out: string) => {
     const expr = out.trim();
-    if (!expr) throw new Error(whole ? "Formel ist leer" : "u() ist leer");
-    if (whole && ph.refs.length === 0) throw new Error("Formel enthält keine Zellbezüge");
+    if (!expr) throw err(whole ? "err.formulaEmpty" : "err.uEmpty");
+    if (whole && ph.refs.length === 0) throw err("err.noRefs");
     return buildUFormula(expr, ph.refs);
   };
   const refSticky = new RegExp(REF.source, "y");
@@ -162,7 +164,7 @@ function translateExcel(formula: string, start: number, whole: boolean): string 
   for (;;) {
     if (i >= formula.length) {
       if (whole && depth === 0) return finish(out);
-      throw new Error(whole ? "Klammer nicht geschlossen" : "Klammer von u( nicht geschlossen");
+      throw err(whole ? "err.parenUnclosed" : "err.uParenUnclosed");
     }
     const ch = formula[i];
 
@@ -170,7 +172,7 @@ function translateExcel(formula: string, start: number, whole: boolean): string 
       let j = i + 1;
       let text = "";
       for (;;) {
-        if (j >= formula.length) throw new Error("Anführungszeichen nicht geschlossen");
+        if (j >= formula.length) throw err("err.quoteUnclosed");
         if (formula[j] === '"') {
           if (formula[j + 1] === '"') {
             text += '"';
@@ -236,8 +238,8 @@ function translateExcel(formula: string, start: number, whole: boolean): string 
         break;
       case ")":
         if (depth === 0) {
-          if (whole) throw new Error("Schließende Klammer ohne öffnende");
-          if (formula.slice(i + 1).trim() !== "") throw new Error("Formel enthält mehr als nur u(…)");
+          if (whole) throw err("err.closingParen");
+          if (formula.slice(i + 1).trim() !== "") throw err("err.moreThanU");
           return finish(out);
         }
         depth--;
@@ -256,13 +258,13 @@ function translateExcel(formula: string, start: number, whole: boolean): string 
         out += "/100";
         break;
       case "&":
-        throw new Error("Textverkettung (&) wird nicht unterstützt");
+        throw err("err.concat");
       case "{":
-        throw new Error("Matrixkonstanten {…} werden nicht unterstützt");
+        throw err("err.arrayConst");
       case "#":
-        throw new Error("Formel enthält einen Fehlerwert (#…)");
+        throw err("err.errorValue");
       case ":":
-        throw new Error("Ganze Spalten/Zeilen (A:A, 1:1) werden nicht unterstützt");
+        throw err("err.wholeColumn");
       default:
         out += ch;
     }
@@ -315,7 +317,7 @@ function splitArgs(s: string, start: number): string[] {
       cur += ch;
     } else if (ch === ")") {
       if (cur.trim() !== "" || args.length > 0) args.push(cur.trim());
-      if (s.slice(i + 1).trim() !== "") throw new Error("Formel enthält mehr als nur UX.U(…)");
+      if (s.slice(i + 1).trim() !== "") throw err("err.moreThanUXU");
       return args;
     } else if (ch === "," && depth === 0) {
       args.push(cur.trim());
@@ -324,7 +326,7 @@ function splitArgs(s: string, start: number): string[] {
       cur += ch;
     }
   }
-  throw new Error("Klammer nicht geschlossen");
+  throw err("err.parenUnclosed");
 }
 
 /** Excel-Argument → Text im u:-Ausdruck. */
@@ -334,16 +336,16 @@ function argToText(arg: string, n: number): string {
   const lit = STRING_LITERAL.exec(arg);
   if (lit) {
     const text = lit[1].replace(/""/g, '"');
-    if (hasRefs(text)) throw new Error(`Argument $${n} ("${text}") enthält Zellbezug-ähnliche Namen`);
+    if (hasRefs(text)) throw err("err.argRefLike", { n, text });
     return `(${text})`;
   }
-  throw new Error(`Argument $${n} (${arg}) ist kein einfacher Zellbezug, keine Zahl und kein Text`);
+  throw err("err.argComplex", { n, arg });
 }
 
 /** Argumente einer UX.U-Formel nach dem Ausdruck (Zellbezüge, Zahlen, Texte). */
 export function uFormulaArgs(formula: string): string[] {
   const m = CALL.exec(formula);
-  if (!m) throw new Error("Keine UX.U-Formel");
+  if (!m) throw err("err.notUXU");
   return splitArgs(formula, m[0].length).slice(1);
 }
 
@@ -362,13 +364,13 @@ export function splitRef(ref: string): { sheet?: string; address: string } {
  */
 export function fromUFormula(formula: string): string {
   const m = CALL.exec(formula);
-  if (!m) throw new Error("Keine UX.U-Formel");
+  if (!m) throw err("err.notUXU");
   const args = splitArgs(formula, m[0].length);
   const lit = STRING_LITERAL.exec(args[0] ?? "");
-  if (!lit) throw new Error("Erstes Argument ist kein Textliteral");
+  if (!lit) throw err("err.firstArgNotLiteral");
   const expr = lit[1].replace(/""/g, '"');
   if (hasRefs(expr)) {
-    throw new Error("Ausdruck enthält Zellbezug-ähnliche Namen (würden beim Zurückschreiben als Bezug gelesen)");
+    throw err("err.exprRefLike");
   }
 
   const values = args.slice(1).map((a, i) => argToText(a, i + 1));
@@ -379,7 +381,7 @@ export function fromUFormula(formula: string): string {
         ? part
         : part.replace(/\$(\d+)/g, (_m, n: string) => {
             const v = values[+n - 1];
-            if (v === undefined) throw new Error(`Platzhalter $${n} ohne Argument`);
+            if (v === undefined) throw err("err.placeholderNoArg", { n });
             return v;
           })
     )

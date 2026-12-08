@@ -1,228 +1,232 @@
-# UnitsX – Rechnen mit physikalischen Einheiten in Excel
+# UnitsX – Calculating with physical units in Excel
 
-Office.js-Add-in für Excel (Shared Runtime), das Berechnungen mit Einheiten über [math.js](https://mathjs.org/) ermöglicht:
+**English** · [Deutsch](README.de.md)
 
-| A        | B     | C                         | Ergebnis    |
-|----------|-------|---------------------------|-------------|
-| 3 m^3/h  | 2 h   | `=UX.U("$1*$2";A1;B1)`    | `6 m^3`     |
-| 3 m^3/h  |       | `=UX.U("to($1, l/min)";A1)` | `50 l / min` |
-| 3 m^3/h  | 2 h   | `=UX.U("$1+$2";A1;B1)`    | `#WERT!`    |
+Office.js add-in for Excel (shared runtime) that enables calculations with units using [math.js](https://mathjs.org/):
 
-## Verwendung
+| A        | B     | C                           | Result       |
+|----------|-------|-----------------------------|--------------|
+| 3 m^3/h  | 2 h   | `=UX.U("$1*$2",A1,B1)`      | `6 m³`       |
+| 3 m^3/h  |       | `=UX.U("to($1, l/min)",A1)` | `50 l / min` |
+| 3 m^3/h  | 2 h   | `=UX.U("$1+$2",A1,B1)`      | `#VALUE!`    |
 
-### Schnelleingabe mit `u:`
+Formulas are shown with the English list separator `,`; Excel with a German locale uses `;`.
 
-Eingaben, die mit `u:` beginnen, werden beim Bestätigen automatisch umgeschrieben:
+## Usage
 
-```
-u: A2*B2 + C2      →   =UX.U("$1*$2 + $3";A2;B2;C2)
-u: sum(A2:A10)     →   =UX.U("sum($1)";A2:A10)
-u: 'Blatt 1'!A1/h  →   =UX.U("$1/h";'Blatt 1'!A1)
-```
+### Quick entry with `u:`
 
-- Zellbezüge **groß** (A1, $B$2, A2:A10, Blatt1!A1, 'Blatt 1'!A1), Einheiten **klein** (`m3` ist eine Einheit, `M3` eine Zelle).
-- Gleicher Bezug → gleicher Platzhalter.
-- Innerhalb von `"…"` wird nichts ersetzt.
-- Die Bezüge stehen als echte Excel-Argumente in der Formel – Excel verwaltet Abhängigkeiten, Kopieren und Einfügen von Zeilen selbst.
-
-### Eingabe mit Zeigemodus: `=u(…)`
-
-Beginnt die Eingabe mit `=`, funktioniert Excels Zeigemodus – Zellen und Bereiche lassen sich anklicken:
+Entries starting with `u:` are rewritten automatically when confirmed:
 
 ```
-=u(A1*B1 + "2 m^3")        →   =UX.U("$1*$2 + (2 m^3)";A1;B1)
-=u(to(A1; "l/min"))        →   =UX.U("to($1,(l/min))";A1)
-=u(SUMME(A2:A10)*3*m^3/h)  →   =UX.U("sum($1)*3*m^3/h";A2:A10)
+u: A2*B2 + C2      →   =UX.U("$1*$2 + $3",A2,B2,C2)
+u: sum(A2:A10)     →   =UX.U("sum($1)",A2:A10)
+u: 'Sheet 1'!A1/h  →   =UX.U("$1/h",'Sheet 1'!A1)
 ```
 
-- Der Inhalt muss gültige Excel-Syntax sein: Einheiten in Anführungszeichen oder mit `*` verbunden. Ohne Anführungszeichen gehen keine Einheiten mit Ziffern (`m3` ist die Zelle M3) und nicht `c`/`r`.
-- Excel-Funktionen werden übersetzt (`SUMME` → `sum`, `MITTELWERT` → `mean`, `LN` → `log`, `PI()` → `pi`, sonst Kleinschreibung), `<>` → `!=`, `50%` → `(50/100)`.
-- Nicht unterstützt: `&`, Matrixkonstanten `{…}`, ganze Spalten/Zeilen (`A:A`), Formeln mit mehr als `u(…)` (`=2*u(A1)`).
+- Cell references in **upper case** (A1, $B$2, A2:A10, Sheet1!A1, 'Sheet 1'!A1), units in **lower case** (`m3` is a unit, `M3` a cell).
+- Same reference → same placeholder.
+- Nothing is replaced inside `"…"`.
+- References become real Excel arguments – Excel handles dependencies, copying and inserting rows itself.
 
-### Formeleditor (Taskpane)
+### Entry with point mode: `=u(…)`
 
-Ausdruck in `u:`-Syntax (Einheiten ohne Anführungszeichen) in der Taskpane eingeben, Bezüge per Klick ins Blatt:
-
-1. Zielzelle markieren, ins Editorfeld klicken – eine vorhandene `UX.U`-/`=u(…)`-Formel wird geladen.
-2. Klick bzw. Bereichsauswahl im Blatt fügt den Bezug an der Cursorposition ein (weitere Auswahl ohne Tippen ersetzt ihn, wie im Zeigemodus; andere Blätter mit Blattname).
-3. Zum Weitertippen wieder ins Feld klicken (Add-ins können den Fokus nicht aus dem Blatt zurückholen).
-4. Enter = übernehmen, Esc = abbrechen. Darunter steht die erzeugte Formel als Vorschau.
-
-### Bearbeiten (Rückwandlung)
-
-Zellen mit `UX.U`-Formeln markieren und *Start → UnitsX → u: ⇄ Formel* wählen – oder **⌘⇧U** (Mac) bzw. **Ctrl+Alt+Shift+U** (Windows/Web; in der Taskpane unter ⚙ Einstellungen änderbar), oder den Button in der Taskpane:
+If the entry starts with `=`, Excel's point mode works – cells and ranges can be clicked:
 
 ```
-=UX.U("$1*$2 + $3";A2;B2;C2)   →   u: A2*B2 + C2
+=u(A1*B1 + "2 m^3")        →   =UX.U("$1*$2 + (2 m^3)",A1,B1)
+=u(to(A1, "l/min"))        →   =UX.U("to($1,(l/min))",A1)
+=u(SUM(A2:A10)*3*m^3/h)    →   =UX.U("sum($1)*3*m^3/h",A2:A10)
 ```
 
-Text bearbeiten, mit Enter bestätigen – die Formel wird neu erzeugt. Bleibt der Text unverändert (Enter auf unverändertem Inhalt löst in Excel kein Änderungsereignis aus), wird die Zelle beim Verlassen der Auswahl wieder zur Formel. Der Befehl schaltet um: erneut auf `u:`-Text angewendet, erzeugt er sofort die Formel. Zahlen- und Textargumente werden eingesetzt (`"3 m^3/h"` → `(3 m^3/h)`). Nicht umgewandelt (mit Begründung in der Taskpane) werden Formeln, die sich nicht verlustfrei zurückschreiben lassen: verschachtelte Aufrufe (`=2*UX.U(…)`), berechnete Argumente (`SUM(A1:A3)`) oder Ausdrücke mit zellbezugartigen Namen.
+- The content must be valid Excel syntax: units in quotes or joined with `*`. Without quotes, units with digits (`m3` is cell M3) and `c`/`r` don't work.
+- Excel functions are translated (`SUM` → `sum`, `AVERAGE` → `mean`, `LN` → `log`, `PI()` → `pi`, otherwise lower case), `<>` → `!=`, `50%` → `(50/100)`.
+- Not supported: `&`, array constants `{…}`, whole columns/rows (`A:A`), formulas with more than `u(…)` (`=2*u(A1)`).
 
-### Fehlerhafte Formeln korrigieren
+### Formula editor (task pane)
 
-Normale Excel-Formeln mit UnitsX-Zellen liefern `#WERT!`, z. B. `=SUMME(C1:C3)` oder `=C1*2`. Korrektur:
+Enter an expression in `u:` syntax (units without quotes) in the task pane and insert references by clicking in the sheet:
 
-- **Rechtsklick** auf die Zelle(n) → **UnitsX: Formel korrigieren**
-- oder **u: ⇄ Formel** (Ribbon, Tastenkürzel, Taskpane) – wandelt Fehlerformeln in der Auswahl mit um
-- oder bei offener Taskpane: Fehlerzelle auswählen bzw. Formel eingeben → oben erscheint ein **Korrekturvorschlag** mit „Übernehmen“
-- oder **automatisch bei der Eingabe** – Option in der Taskpane unter ⚙ Einstellungen, Standard aus. Greift nur, wenn die Formel einen Fehler liefert und mindestens eine verwendete Zelle ein UnitsX-Ergebnis mit Einheit (Entity) enthält. Die Einstellung gilt für das Add-in insgesamt, auch ohne geöffnete Taskpane.
+1. Select the target cell, click into the editor field – an existing `UX.U` / `=u(…)` formula is loaded.
+2. Clicking or selecting a range in the sheet inserts the reference at the cursor (a further selection without typing replaces it, as in point mode; other sheets with sheet name).
+3. Click into the field again to continue typing (add-ins cannot take the focus back from the sheet).
+4. Enter = apply, Esc = cancel. The generated formula is shown below as a preview.
 
-| Excel-Formel | wird zu |
+### Editing (converting back)
+
+Select cells with `UX.U` formulas and choose *Home → UnitsX → u: ⇄ Formula* – or **⌘⇧U** (Mac) / **Ctrl+Alt+Shift+U** (Windows/web; can be changed in the task pane under ⚙ Settings), or the button in the task pane:
+
+```
+=UX.U("$1*$2 + $3",A2,B2,C2)   →   u: A2*B2 + C2
+```
+
+Edit the text and confirm with Enter – the formula is regenerated. If the text stays unchanged (Enter on unchanged content does not trigger a change event in Excel), the cell becomes a formula again when the selection leaves it. The command toggles: applied to `u:` text again, it creates the formula immediately. Number and text arguments are inlined (`"3 m^3/h"` → `(3 m^3/h)`). Formulas that cannot be converted back losslessly are not converted (with the reason in the task pane): nested calls (`=2*UX.U(…)`), calculated arguments (`SUM(A1:A3)`) or expressions with names that look like cell references.
+
+### Fixing faulty formulas
+
+Ordinary Excel formulas with UnitsX cells return `#VALUE!`, e.g. `=SUM(C1:C3)` or `=C1*2`. To fix:
+
+- **Right-click** the cell(s) → **UnitsX: Fix formula**
+- or **u: ⇄ Formula** (ribbon, keyboard shortcut, task pane) – also converts faulty formulas in the selection
+- or with the task pane open: select the faulty cell or enter the formula → a **suggested fix** with “Apply” appears at the top
+- or **automatically on entry** – option in the task pane under ⚙ Settings, off by default. Only applies if the formula returns an error and at least one cell used contains a UnitsX result with a unit (entity). The setting applies to the add-in as a whole, also without the task pane open.
+
+| Excel formula | becomes |
 |---|---|
-| `=SUMME(C1:C3)` | `=UX.U("sum($1)";C1:C3)` = `u: sum(C1:C3)` |
-| `=MITTELWERT(C1:C3)` | `u: mean(C1:C3)` |
-| `=MAX(C1:C3;D1)` | `u: max(C1:C3,D1)` |
+| `=SUM(C1:C3)` | `=UX.U("sum($1)",C1:C3)` = `u: sum(C1:C3)` |
+| `=AVERAGE(C1:C3)` | `u: mean(C1:C3)` |
+| `=MAX(C1:C3,D1)` | `u: max(C1:C3,D1)` |
 | `=C1*2` | `u: C1*2` |
 
-Umgewandelt werden nur Formeln, die einen Fehler anzeigen und Zellbezüge enthalten. Nicht übersetzbar: Textverkettung `&`, ganze Spalten `A:A`, Matrixkonstanten. `sum`, `mean`, `min`, `max`, `median` und `count` (`ANZAHL`, `ANZAHL2`) überspringen leere Zellen in Bereichen.
+Only formulas that show an error and contain cell references are converted. Not convertible: text concatenation `&`, whole columns `A:A`, array constants. `sum`, `mean`, `min`, `max`, `median` and `count` (`COUNT`, `COUNTA`) skip empty cells in ranges.
 
-### Funktion `UX.U(Ausdruck; Werte…)`
+### Function `UX.U(expression, values…)`
 
-- `Ausdruck`: math.js-Ausdruck mit Platzhaltern `$1`, `$2`, … für die folgenden Argumente. Innerhalb des Strings gilt math.js-Syntax (Komma als Argumenttrenner, Punkt als Dezimalzeichen), außerhalb deutsche Excel-Syntax (Semikolon).
-- `Werte`: beliebig viele Zellen oder Bereiche. Zellinhalte dürfen sein:
-  - Zahl
-  - Text mit Einheit (`3 m^3/h`, `2 h`, `50 l/min`)
-  - UnitsX-Entity (Ergebnis einer anderen `UX.U`-Formel)
-  - Bereiche werden zu math.js-Matrizen (z. B. für `sum()`, `max()`)
-- Fehler (z. B. unverträgliche Einheiten) → `#WERT!` mit Fehlermeldung im Tooltip.
+- `expression`: math.js expression with placeholders `$1`, `$2`, … for the following arguments. Inside the string, math.js syntax applies (comma as argument separator, point as decimal separator); outside, the Excel syntax of your locale.
+- `values`: any number of cells or ranges. Cell contents may be:
+  - number
+  - text with unit (`3 m^3/h`, `2 h`, `50 l/min`)
+  - UnitsX entity (result of another `UX.U` formula)
+  - ranges become math.js matrices (e.g. for `sum()`, `max()`)
+- Errors (e.g. incompatible units) → `#VALUE!` with the error message in the tooltip.
 
-`min` wird als Einheit Minute behandelt, außer direkt vor `(` (dann Funktion `min()`).
+`min` is treated as the unit minute, except directly before `(` (then function `min()`).
 
-### Einheit des Ergebnisses
+### Unit of the result
 
-| Rechnung | Regel | Beispiel |
+| Operation | Rule | Example |
 |---|---|---|
-| `+`, `−`, `sum`, `min`, `max`, `mean`, `median` | Einheit des **ersten** Operanden | `1 km + 300 m` → `1.3 km`, `300 m + 1 km` → `1300 m` |
-| `*`, `/` | Einheiten bleiben erhalten, gleichartige werden in die zuerst vorkommende umgerechnet und gekürzt | `3 m^3/h · 2 h` → `6 m³`, `50 l/min · 2 h` → `6000 l`, `10 kW · 2 h` → `20 kW·h` |
-| alle | keine automatischen Präfixe, keine Umwandlung in abgeleitete Einheiten | `2 kN · 3 m` → `6 kN·m` (nicht `6 kJ`) |
+| `+`, `−`, `sum`, `min`, `max`, `mean`, `median` | unit of the **first** operand | `1 km + 300 m` → `1.3 km`, `300 m + 1 km` → `1300 m` |
+| `*`, `/` | units are kept, units of the same kind are converted to the first one and cancelled | `3 m^3/h · 2 h` → `6 m³`, `50 l/min · 2 h` → `6000 l`, `10 kW · 2 h` → `20 kW·h` |
+| all | no automatic prefixes, no conversion to derived units | `2 kN · 3 m` → `6 kN·m` (not `6 kJ`) |
 
-Eine bestimmte Einheit mit `to()` erzwingen: `to($1*$2, kWh)` → `20 kWh`.
+Force a specific unit with `to()`: `to($1*$2, kWh)` → `20 kWh`.
 
-Ganzzahlige Exponenten werden hochgestellt ausgegeben (`m³`, `m / s²`, `s⁻¹`), zusammengesetzte Einheiten mit Malpunkt (`kW·h`, `kg·m / s²`, `W / (m²·K)`). `·` wird bei der Eingabe als Multiplikation gelesen. Bei der Eingabe gehen beide Schreibweisen: `3 m^3/h` und `3 m³/h`. In `=u(…)` Einheiten mit hochgestellten Zeichen in Anführungszeichen setzen.
+Integer exponents are shown as superscripts (`m³`, `m / s²`, `s⁻¹`), compound units with a multiplication dot (`kW·h`, `kg·m / s²`, `W / (m²·K)`). `·` is read as multiplication on input. Both notations work for input: `3 m^3/h` and `3 m³/h`. In `=u(…)`, put units with superscripts in quotes.
 
-### Verfügbare Einheiten
+### Available units
 
-Alle Einheiten von [math.js](https://mathjs.org/docs/datatypes/units.html), dazu von UnitsX `°C`/`°F`, `cal*` (also `kcal`) und `PS`. Mit `*` markierte Einheiten akzeptieren SI-Präfixe (`km`, `mA`, `kWh`, `MPa`, `ml` …).
+All units of [math.js](https://mathjs.org/docs/datatypes/units.html), plus `°C`/`°F`, `cal*` (thus `kcal`) and `PS` from UnitsX. Units marked with `*` accept SI prefixes (`km`, `mA`, `kWh`, `MPa`, `ml` …).
 
-| Größe | Einheiten |
+| Quantity | Units |
 |---|---|
-| Länge | `m*`, `in`, `ft`, `yd`, `mi`, `angstrom`, `mil`, `rod`, `chain` |
-| Fläche | `m2*`, `hectare`, `acre`, `sqin`, `sqft`, `sqyd`, `sqmi` (oder `m^2`/`m²`, `km²` …) |
-| Volumen | `m3*`, `l*`/`L*`, `cc`, `cuin`, `cuft`, `gal`, `qt`, `pt`, `cup`, `floz`, `teaspoon`, `tablespoon`, `bbl`, `obl` |
-| Masse | `g*`, `t*`/`tonne*`, `oz`, `lb`/`lbm`, `stone`, `grain`, `cwt` |
-| Zeit | `s*`, `min`, `h`, `day`, `week`, `month`, `year`, `decade`, `century` |
-| Frequenz | `Hz*` |
-| Winkel | `rad*`, `deg*`, `grad*`, `arcmin`, `arcsec`, `cycle` |
-| Temperatur | `K*`, `°C` (= `degC*`), `°F` (= `degF*`), `degR*` |
-| Kraft | `N*`, `dyn*`, `lbf`, `kgf`, `kip*` |
-| Energie | `J*`, `Wh*`, `cal*` (`kcal`), `eV*`, `BTU*`, `erg*` |
-| Leistung | `W*`, `PS`, `VA*`, `VAR*`, `hp` |
-| Druck | `Pa*`, `bar*`, `atm`, `psi`, `torr`, `mmHg`, `mmH2O`, `cmH2O` |
-| Elektrisch | `A*`, `V*`, `ohm*`, `C*`, `Ah*`, `F*`, `H*`, `S*` |
-| Magnetisch | `Wb*`, `T*` |
-| Stoffmenge, Licht | `mol*`, `cd*` |
-| Daten | `b*`/`bit*`, `B*`/`byte*`, zusätzlich binäre Präfixe `Ki`, `Mi`, `Gi` … |
+| Length | `m*`, `in`, `ft`, `yd`, `mi`, `angstrom`, `mil`, `rod`, `chain` |
+| Area | `m2*`, `hectare`, `acre`, `sqin`, `sqft`, `sqyd`, `sqmi` (or `m^2`/`m²`, `km²` …) |
+| Volume | `m3*`, `l*`/`L*`, `cc`, `cuin`, `cuft`, `gal`, `qt`, `pt`, `cup`, `floz`, `teaspoon`, `tablespoon`, `bbl`, `obl` |
+| Mass | `g*`, `t*`/`tonne*`, `oz`, `lb`/`lbm`, `stone`, `grain`, `cwt` |
+| Time | `s*`, `min`, `h`, `day`, `week`, `month`, `year`, `decade`, `century` |
+| Frequency | `Hz*` |
+| Angle | `rad*`, `deg*`, `grad*`, `arcmin`, `arcsec`, `cycle` |
+| Temperature | `K*`, `°C` (= `degC*`), `°F` (= `degF*`), `degR*` |
+| Force | `N*`, `dyn*`, `lbf`, `kgf`, `kip*` |
+| Energy | `J*`, `Wh*`, `cal*` (`kcal`), `eV*`, `BTU*`, `erg*` |
+| Power | `W*`, `PS`, `VA*`, `VAR*`, `hp` |
+| Pressure | `Pa*`, `bar*`, `atm`, `psi`, `torr`, `mmHg`, `mmH2O`, `cmH2O` |
+| Electrical | `A*`, `V*`, `ohm*`, `C*`, `Ah*`, `F*`, `H*`, `S*` |
+| Magnetic | `Wb*`, `T*` |
+| Amount of substance, light | `mol*`, `cd*` |
+| Data | `b*`/`bit*`, `B*`/`byte*`, plus binary prefixes `Ki`, `Mi`, `Gi` … |
 
-Ausgeschriebene Namen und Pluralformen gehen ebenfalls (`meter`, `hours`, `liters`, `newton` …).
+Full names and plurals work too (`meter`, `hours`, `liters`, `newton` …).
 
-**Präfixe:** `q r y z a f p n u m c d da h k M G T P E Z Y R Q`. Mikro wird als `u` geschrieben (`um`, `uF`).
+**Prefixes:** `q r y z a f p n u m c d da h k M G T P E Z Y R Q`. Micro is written as `u` (`um`, `uF`).
 
-Hinweise:
+Notes:
 
-- **Celsius/Fahrenheit:** Eingabe als `°C` oder `degC`, Ausgabe als `°C` (`to(20 °C, °F)` → `68 °F`). In `=u(…)` in Anführungszeichen setzen: `=u("20 °C")`. Wegen der verschobenen Skala wird `°C` nicht mit anderen Temperatureinheiten gekürzt. Für Temperaturdifferenzen in Produkten wie W/(m²·K) `K` verwenden.
-- **Abgeleitete Einheiten** aus Grundeinheiten zusammensetzen: `N m`, `N*m` oder `N·m` (kein `Nm`).
-- **Minuten:** `min` ist die Minute. `min(…)` mit Klammer ist die Minimum-Funktion.
-- **Kalorie:** `cal` = 4,184 J (thermochemisch), `kcal` = 4,184 kJ. **PS** = 735,49875 W (metrisch, `hp` ist die britische).
-- **Nicht vorhanden** sind z. B. `Nm³`, `knot` und Währungen. Ergänzen lassen sie sich mit `math.createUnit` in `src/functions/units.ts`.
+- **Celsius/Fahrenheit:** input as `°C` or `degC`, output as `°C` (`to(20 °C, °F)` → `68 °F`). In `=u(…)`, use quotes: `=u("20 °C")`. Because of the offset scale, `°C` is not cancelled against other temperature units. Use `K` for temperature differences in products such as W/(m²·K).
+- **Derived units** are composed of base units: `N m`, `N*m` or `N·m` (no `Nm`).
+- **Minutes:** `min` is the minute. `min(…)` with parentheses is the minimum function.
+- **Calorie:** `cal` = 4.184 J (thermochemical), `kcal` = 4.184 kJ. **PS** = 735.49875 W (metric horsepower; `hp` is the imperial one).
+- **Not available** are e.g. `Nm³`, `knot` and currencies. They can be added with `math.createUnit` in `src/functions/units.ts`.
 
-### Ergebnis
+### Result
 
-- Ergebnis mit Einheit → **Entity** mit Anzeige `6 m³` und den Feldern
-  - `Wert` (Zahl in der angezeigten Einheit, volle Genauigkeit) – z. B. `=C1.Wert`
-  - `Einheit` (Text, z. B. `m³`)
-  - `Formel` (lesbarer Ausdruck mit Zelladressen, z. B. `A1*B1`)
-- Reine Zahl → Zahl, sonst Text.
+- Result with unit → **entity** displayed as `6 m³` with the fields
+  - `Value` / `Wert` (number in the displayed unit, full precision) – e.g. `=C1.Value`
+  - `Unit` / `Einheit` (text, e.g. `m³`)
+  - `Formula` / `Formel` (readable expression with cell addresses, e.g. `A1*B1`)
+- Both sets of names are always present – `=C1.Value` and `=C1.Wert` work in every language. The card only shows the fields of the selected language.
+- Plain number → number, otherwise text.
 
-Normale Excel-Arithmetik mit Entity-Zellen (`=C1*2`) liefert `#WERT!` – dafür `C1.Wert` oder `UX.U` verwenden.
+Ordinary Excel arithmetic with entity cells (`=C1*2`) returns `#VALUE!` – use `C1.Value` or `UX.U` instead.
 
-## Entwicklung
+### Language
 
-Voraussetzungen: Node (LTS, über fnm), Excel für Microsoft 365 (Desktop).
+UnitsX is available in English (default) and German.
+
+- **Task pane, messages, error texts in cells, diagnostic log:** follow the Excel language; can be set under *⚙ Settings → Language* (applies to all workbooks). Error texts of cells already calculated change after *Recalculate*.
+- **Ribbon, context menu, add-in name, description of `UX.U` in the function wizard:** always follow the Excel language (manifest overrides for `de-DE`, `de-AT`, `de-CH`; the build creates `functions-de.json` from the texts in `webpack.config.js`). The function name stays `UX.U` in every language.
+- **Formulas** are language-independent: `u:`, `=u(…)`, `UX.U`, units, function names (`sum`, `to`) and the decimal point in the expression.
+- New language: add a dictionary in `src/i18n.ts`, unit names in `src/taskpane/unitlist.ts`, overrides in `manifest.xml`.
+
+## Development
+
+Requirements: Node (LTS, via fnm), Excel for Microsoft 365 (desktop).
 
 ```sh
 npm install
-npm start          # Build, Dev-Server auf https://localhost:3000, Sideloading
+npm start          # build, dev server on https://localhost:3000, sideloading
 npm stop
-npm run build      # Produktions-Build nach dist/
-npm run validate   # Manifest prüfen
-npm run icons      # Icons aus design/icons/*.svg nach assets/ rendern (macOS, ImageMagick)
+npm run build      # production build to dist/
+npm run validate   # validate the manifest
+npm run icons      # render icons from design/icons/*.svg to assets/ (macOS, ImageMagick)
 ```
 
-Wichtig unter macOS:
+Important on macOS:
 
-- **Ablauf beim Sideloading:** Excel zuerst starten, dann die Mappe öffnen. Das Add-in **nicht** zusätzlich unter Entwickler-Add-ins aktivieren, wenn die Mappe es bereits geladen hat – sonst laufen zwei Instanzen und Befehle kommen nicht oder falsch an. Umschalten über Ribbon oder Taskpane; das Tastenkürzel erreicht in diesem Zustand das Add-in nicht (Dialog „nicht mehr verfügbar“). Wird Excel direkt mit der Mappe gestartet, erscheint derselbe Dialog.
-- Die Taskpane hat unter *⚙ Einstellungen → Diagnose* ein Protokoll aller Add-in-Instanzen (Kennung in `[…]`).
-
-- Excel liest den Sideload-Ordner `~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/` nur beim Start. Nach Änderungen am Manifest: `npm stop`, `npm start`, Excel mit ⌘Q beenden, neu öffnen, Add-in unter *Start → Add-ins → Entwickler-Add-ins* aktivieren.
-- Bleiben alte Funktionen/Metadaten hängen (`#NAME?`), bei geschlossenem Excel den Cache leeren:
+- **Sideloading procedure:** start Excel first, then open the workbook. Do **not** additionally activate the add-in under developer add-ins if the workbook has already loaded it – otherwise two instances run and commands arrive nowhere or in the wrong one. Toggle via ribbon or task pane; in this state the keyboard shortcut does not reach the add-in (dialog “no longer available”). The same dialog appears if Excel is started directly with the workbook.
+- The task pane has a log of all add-in instances under *⚙ Settings → Diagnostics* (id in `[…]`).
+- Excel reads the sideload folder `~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/` only at startup. After manifest changes: `npm stop`, `npm start`, quit Excel with ⌘Q, reopen, activate the add-in under *Home → Add-ins → Developer add-ins*.
+- If old functions/metadata stick (`#NAME?`), clear the cache with Excel closed:
   `~/Library/Containers/com.microsoft.Excel/Data/Library/Application Support/Microsoft/Office/16.0/Wef/`
-- Prüfen, ob noch ein alter Dev-Server läuft: `lsof -iTCP:3000 -sTCP:LISTEN`.
-- Die Shared Runtime startet beim Öffnen der Mappe (`StartupBehavior.load`). Die Einstellung wird im Dokument gespeichert – Mappe nach dem ersten Aktivieren einmal speichern.
+- Check whether an old dev server is still running: `lsof -iTCP:3000 -sTCP:LISTEN`.
+- The shared runtime starts when the workbook is opened (`StartupBehavior.load`). The setting is stored in the document – save the workbook once after the first activation.
 
-### Struktur
+### Structure
 
-| Datei | Inhalt |
+| File | Content |
 |-------|--------|
-| `src/functions/functions.ts` | Custom Function `UX.U` (Metadaten werden aus JSDoc erzeugt) |
-| `src/functions/units.ts` | Auswertung mit Einheitenregeln (erster Operand, Kürzen, keine Auto-Präfixe), ohne Office-Abhängigkeit |
-| `src/rewriter/parse.ts` | Parser `u: …` ⇄ `=UX.U(...)` und `=u(…)` → `=UX.U(...)`, ohne Office-Abhängigkeit |
-| `src/editor/editor.ts` | Formeleditor in der Taskpane (Bezüge per Klick) |
-| `src/rewriter/rewriter.ts` | `worksheets.onChanged`-Handler, Startverhalten, Rückwandlung der Auswahl |
-| `src/taskpane/` | Einstieg der Shared Runtime, Taskpane mit Reitern Werkzeuge / Hilfe / ⚙ Einstellungen; `unitlist.ts` = Einheitenliste mit Suche |
-| `src/fixer/hint.ts` | Korrekturvorschlag und automatische Korrektur fehlerhafter Excel-Formeln |
-| `design/icons/` | Icon-Quellen (SVG) und Render-Skript |
-| `src/shortcuts.json` | Tastenkürzel (über `ExtendedOverrides` im Manifest) |
-| `src/support.html` | Support- und Datenschutzseite (`SupportUrl`), Repository-Link wird beim Build eingesetzt |
-| `.github/workflows/pages.yml` | Build und Veröffentlichung auf GitHub Pages |
-| `manifest.xml` | XML-Manifest (Namespace `UX`) |
-| `webpack.config.js` | Build; enthält Workaround für den `functions.json`-Conflict des Metadaten-Plugins im Watch-Modus |
+| `src/functions/functions.ts` | Custom function `UX.U` (metadata generated from JSDoc) |
+| `src/functions/units.ts` | Evaluation with unit rules (first operand, cancelling, no auto prefixes), no Office dependency |
+| `src/rewriter/parse.ts` | Parser `u: …` ⇄ `=UX.U(...)` and `=u(…)` / Excel formula → `=UX.U(...)`, no Office dependency |
+| `src/editor/editor.ts` | Formula editor in the task pane (references by clicking) |
+| `src/rewriter/rewriter.ts` | `worksheets.onChanged` handler, startup behavior, converting the selection |
+| `src/fixer/hint.ts` | Suggested fix and automatic fix of faulty Excel formulas |
+| `src/i18n.ts` | Translations English/German (task pane, messages, errors, diagnostics), no Office dependency |
+| `src/taskpane/` | Shared runtime entry point, task pane with tabs Tools / Help / ⚙ Settings; `unitlist.ts` = unit list with search, `dom-i18n.ts` = translation of static texts |
+| `design/icons/` | Icon sources (SVG) and render script |
+| `src/shortcuts.json` | Keyboard shortcut (via `ExtendedOverrides` in the manifest) |
+| `src/support.html` | Support and privacy page (`SupportUrl`), repository link inserted at build time |
+| `.github/workflows/pages.yml` | Build and publish to GitHub Pages |
+| `manifest.xml` | XML manifest (namespace `UX`), English with German overrides |
+| `webpack.config.js` | Build; contains a workaround for the `functions.json` conflict of the metadata plugin in watch mode |
 
 ## Deployment
 
-Test der zentralen Bereitstellung (vom lokalen Dev-Server, nur eigenes Konto): siehe [docs/admin-center.md](docs/admin-center.md).
+Testing central deployment (from the local dev server, own account only): see [docs/admin-center.md](docs/admin-center.md) (German).
 
-Produktions-URL beim Build setzen (mit abschließendem `/`); alle `https://localhost:3000/`-URLs im Manifest werden ersetzt:
+Set the production URL at build time (with trailing `/`); all `https://localhost:3000/` URLs in the manifest are replaced:
 
 ```sh
 UNITSX_URL_PROD=https://unitsx.example.com/ npm run build
 ```
 
-Dann `dist/` auf einen HTTPS-Server kopieren und `dist/manifest.xml` im Microsoft 365 Admin Center unter *Integrierte Apps* hochladen.
+Then copy `dist/` to an HTTPS server and upload `dist/manifest.xml` in the Microsoft 365 admin center under *Integrated apps*.
 
 ### GitHub Pages
 
-Der Workflow [.github/workflows/pages.yml](.github/workflows/pages.yml) baut bei jedem Push auf `main` und veröffentlicht `dist/` auf GitHub Pages. Die Pages-URL wird automatisch als `UNITSX_URL_PROD` gesetzt, das Manifest wird geprüft.
+The workflow [.github/workflows/pages.yml](.github/workflows/pages.yml) builds on every push to `main` and publishes `dist/` to GitHub Pages. The Pages URL is set automatically as `UNITSX_URL_PROD`, and the manifest is validated.
 
-Einmalig einrichten:
-
-1. Repository auf GitHub anlegen (für Pages im Free-Tarif **öffentlich**) und das Projekt nach `main` pushen
-2. *Settings → Pages → Build and deployment → Source:* **GitHub Actions**
-3. Workflow unter *Actions* laufen lassen (oder erneut pushen)
-
-Danach erreichbar (Beispiel für Benutzer `name`, Repository `UnitsX`):
-
-| Datei | URL |
+| File | URL |
 |---|---|
-| Manifest | `https://name.github.io/UnitsX/manifest.xml` |
-| Taskpane | `https://name.github.io/UnitsX/taskpane.html` |
-| Support und Datenschutz (`SupportUrl` im Manifest) | `https://name.github.io/UnitsX/support.html` |
+| Manifest | https://piskernik.github.io/UnitsX/manifest.xml |
+| Task pane | https://piskernik.github.io/UnitsX/taskpane.html |
+| Support and privacy (`SupportUrl` in the manifest) | https://piskernik.github.io/UnitsX/support.html |
 
-Das veröffentlichte Manifest hat dieselbe Add-in-ID wie das Dev-Manifest. Zum Testen der gehosteten Version daher erst `npm stop`, Wef-Cache leeren, dann das Manifest von Pages sideloaden (in den `wef`-Ordner kopieren). Für Microsoft-Store/Admin Center: Version in `manifest.xml` bei jeder Manifest-Änderung erhöhen.
+One-time setup for a fork: create the repository (**public** for Pages on the free plan), push to `main`, *Settings → Pages → Build and deployment → Source:* **GitHub Actions**.
 
-## Offen
+The published manifest has the same add-in id as the dev manifest. To test the hosted version, first `npm stop`, clear the Wef cache, then sideload the manifest from Pages (copy it into the `wef` folder). For Microsoft Store / admin center: increase the version in `manifest.xml` with every manifest change.
 
-- (derzeit nichts)
-
-## Lizenz
+## License
 
 [MIT](LICENSE) © 2026 Piskernik Engineering

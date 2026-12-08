@@ -1,6 +1,7 @@
 /* global console, Excel, Office */
 
 import { diag } from "../diag";
+import { err, t } from "../i18n";
 import { excelFormulaToUFormula, excelToUFormula, fromUFormula, isUExcelInput, isUFormula, isUInput, toUFormula } from "./parse";
 
 /** Größere Änderungen (z. B. ganze Spalte gelöscht/eingefügt) werden ignoriert. */
@@ -81,32 +82,32 @@ async function rewriteRange(worksheetId: string, address: string, skipOwn: boole
         const text = isUInput(value);
         if (!text && !isUExcelInput(value)) return;
         if (text && skipOwn && consumeOwnWrite(worksheetId, value)) {
-          diag(`Rewriter: eigener Text in ${address} übersprungen`);
+          diag(t("log.ownTextSkipped", { address }));
           return;
         }
         try {
           const formula = text ? toUFormula(value) : excelToUFormula(value);
           if (formula) targets.push({ r, c, text: value, formula });
         } catch (e) {
-          console.warn(`UnitsX: "${value}" nicht umgeschrieben:`, (e as Error).message);
+          console.warn(`UnitsX: "${value}" not rewritten:`, (e as Error).message);
         }
       })
     );
     if (targets.length === 0) return;
 
-    diag(`Rewriter: ${targets.length} Zelle(n) in ${address} → Formel (${skipOwn ? "Änderung" : "Auswahl verlassen"})`);
+    diag(t("log.rewritten", { count: targets.length, address, reason: t(skipOwn ? "log.reasonEdit" : "log.reasonLeave") }));
     for (const t of targets) range.getCell(t.r, t.c).formulas = [[t.formula]];
     try {
       await context.sync();
     } catch (e) {
       // Ein ungültiger Bezug lässt den ganzen Batch scheitern → einzeln wiederholen
-      console.warn("UnitsX: Batch fehlgeschlagen, einzeln wiederholen", e);
+      console.warn("UnitsX: batch failed, retrying cell by cell", e);
       for (const t of targets) {
         await Excel.run(async (ctx) => {
           const cell = ctx.workbook.worksheets.getItem(worksheetId).getRange(address).getCell(t.r, t.c);
           cell.formulas = [[t.formula]];
           await ctx.sync();
-        }).catch((err) => console.warn(`UnitsX: "${t.text}" → ${t.formula} abgelehnt:`, err));
+        }).catch((e2) => console.warn(`UnitsX: "${t.text}" → ${t.formula} rejected:`, e2));
       }
     }
   });
@@ -138,7 +139,7 @@ export async function convertSelectionToText(mode: "toggle" | "fix" = "toggle"):
     range.load("cellCount");
     sheet.load("id");
     await context.sync();
-    if (range.cellCount > MAX_CELLS) throw new Error(`Auswahl zu groß (> ${MAX_CELLS} Zellen)`);
+    if (range.cellCount > MAX_CELLS) throw err("err.selectionTooLarge", { max: MAX_CELLS });
 
     range.load("formulas, valueTypes");
     await context.sync();
@@ -207,7 +208,7 @@ export async function registerRewriter(): Promise<void> {
     // Wird im Dokument gespeichert → Mappe nach dem ersten Aktivieren einmal speichern
     await Office.addin.setStartupBehavior(Office.StartupBehavior.load);
   } catch (e) {
-    console.warn("UnitsX: setStartupBehavior fehlgeschlagen", e);
+    console.warn("UnitsX: setStartupBehavior failed", e);
   }
 
   await Excel.run(async (context) => {
@@ -225,7 +226,7 @@ async function onChanged(event: Excel.WorksheetChangedEventArgs): Promise<void> 
   try {
     await rewriteRange(event.worksheetId, event.address, true);
   } catch (e) {
-    console.error("UnitsX: Rewriter-Fehler", e);
+    console.error("UnitsX: rewriter error", e);
   }
 }
 
@@ -259,10 +260,10 @@ async function onSelectionChanged(event: Excel.WorksheetSelectionChangedEventArg
     for (const { worksheetId, address } of leave) {
       removePending(worksheetId, address);
       await rewriteRange(worksheetId, address, false).catch((e) =>
-        console.warn(`UnitsX: ${address} nicht zurückgeschrieben`, e)
+        console.warn(`UnitsX: ${address} not rewritten`, e)
       );
     }
   } catch (e) {
-    console.error("UnitsX: Fehler bei Auswahlwechsel", e);
+    console.error("UnitsX: selection change error", e);
   }
 }

@@ -26,9 +26,53 @@ class MetadataPlugin extends CustomFunctionsMetadataPlugin {
   apply(compiler) {
     super.apply(compiler);
     compiler.hooks.compilation.tap("MetadataPluginChildFix", (compilation) => {
-      if (compilation.compiler.isChild()) delete compilation.assets[this.options.output];
+      if (compilation.compiler.isChild()) {
+        delete compilation.assets[this.options.output];
+        return;
+      }
+      // Lokalisierte Metadaten: functions-de.json (im Manifest per Override für de-DE/-AT/-CH)
+      compilation.hooks.processAssets.tap(
+        { name: "MetadataPluginLocalize", stage: compilation.PROCESS_ASSETS_STAGE_ADDITIONAL },
+        () => {
+          const asset = compilation.assets[this.options.output];
+          if (!asset) return;
+          for (const [lang, texts] of Object.entries(FUNCTION_TEXTS)) {
+            const json = localizeMetadata(JSON.parse(asset.source().toString()), texts);
+            compilation.emitAsset(
+              this.options.output.replace(/\.json$/, `-${lang}.json`),
+              new compiler.webpack.sources.RawSource(JSON.stringify(json, null, 4))
+            );
+          }
+        }
+      );
     });
   }
+}
+
+/**
+ * Übersetzte Beschreibungen der Custom Functions (Englisch steht im JSDoc von functions.ts).
+ * Funktionsnamen bleiben gleich (UX.U), damit Formeln in jeder Excel-Sprache funktionieren.
+ */
+const FUNCTION_TEXTS = {
+  de: {
+    U: {
+      description: "Rechnet mit physikalischen Einheiten. $1, $2 … stehen für die folgenden Argumente.",
+      parameters: {
+        expr: 'Ausdruck, z. B. "$1*$2"',
+        values: 'Werte oder Zellen, z. B. "3 m^3/h"',
+      },
+    },
+  },
+};
+
+function localizeMetadata(metadata, texts) {
+  for (const fn of metadata.functions) {
+    const tr = texts[fn.id];
+    if (!tr) continue;
+    if (tr.description) fn.description = tr.description;
+    for (const p of fn.parameters ?? []) if (tr.parameters?.[p.name]) p.description = tr.parameters[p.name];
+  }
+  return metadata;
 }
 
 async function getHttpsOptions() {
@@ -53,6 +97,11 @@ module.exports = async (env, options) => {
     },
     resolve: {
       extensions: [".ts", ".html", ".js"],
+    },
+    // functions.js enthält math.js (~670 KiB) – für ein Add-in üblich, Warnung erst ab 1 MiB
+    performance: {
+      maxAssetSize: 1024 * 1024,
+      maxEntrypointSize: 1024 * 1024,
     },
     module: {
       rules: [

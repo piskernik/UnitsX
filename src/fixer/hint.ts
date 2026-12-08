@@ -1,6 +1,7 @@
 /* global console, Excel, OfficeRuntime */
 
 import { diag } from "../diag";
+import { err, t } from "../i18n";
 import { excelFormulaToUFormula, fromUFormula, splitRef, uFormulaArgs } from "../rewriter/parse";
 
 /**
@@ -20,14 +21,14 @@ export async function loadAutoFix(): Promise<boolean> {
   try {
     autoFix = (await OfficeRuntime.storage.getItem(AUTO_FIX_KEY)) === "1";
   } catch (e) {
-    console.warn("UnitsX: Einstellung nicht lesbar", e);
+    console.warn("UnitsX: setting not readable", e);
   }
   return autoFix;
 }
 
 export async function setAutoFix(on: boolean): Promise<void> {
   autoFix = on;
-  diag(`Automatische Korrektur ${on ? "ein" : "aus"}`);
+  diag(t(on ? "log.autoFixOn" : "log.autoFixOff"));
   await OfficeRuntime.storage.setItem(AUTO_FIX_KEY, on ? "1" : "0");
 }
 
@@ -65,14 +66,14 @@ export async function registerHint(onHint: (hint: Hint) => void): Promise<void> 
       if (!hint) return;
       if (edited && autoFix && (await refersToUnits(hint))) {
         await applyHint(hint);
-        diag(`Automatisch korrigiert: ${hint.address} ${hint.formula} → ${hint.readable}`);
+        diag(t("log.autoFixed", { address: hint.address, formula: hint.formula, readable: hint.readable }));
         onHint({ ...hint, applied: true });
         return;
       }
-      diag(`Hinweis: ${hint.address} ${hint.formula} → ${hint.readable}`);
+      diag(t("log.hint", { address: hint.address, formula: hint.formula, readable: hint.readable }));
       onHint(hint);
     } catch (e) {
-      console.warn("UnitsX: Korrekturprüfung fehlgeschlagen", e);
+      console.warn("UnitsX: fix check failed", e);
     }
   };
 
@@ -145,9 +146,9 @@ export async function applyHint(hint: Hint): Promise<void> {
     const cell = context.workbook.worksheets.getItem(hint.worksheetId).getRange(hint.address);
     cell.load("formulas");
     await context.sync();
-    if (cell.formulas[0][0] !== hint.formula) throw new Error(`${hint.address} wurde inzwischen geändert`);
+    if (cell.formulas[0][0] !== hint.formula) throw err("err.changedMeanwhile", { address: hint.address });
     cell.formulas = [[hint.suggestion]];
     await context.sync();
   });
-  diag(`Hinweis übernommen: ${hint.address}`);
+  diag(t("log.hintApplied", { address: hint.address }));
 }

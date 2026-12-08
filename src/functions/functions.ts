@@ -1,13 +1,14 @@
 import { evaluateUnits, formatResult, math, preprocess } from "./units";
+import { err, getLang } from "../i18n";
 
 /**
- * Rechnet mit Einheiten. $1, $2 … stehen für die folgenden Argumente.
+ * Calculates with physical units. $1, $2 … stand for the following arguments.
  * @customfunction U
  * @requiresParameterAddresses
- * @param expr Ausdruck, z. B. "$1*$2"
- * @param [values] Werte oder Zellen, z. B. "3 m^3/h"
- * @param invocation Aufrufkontext (Zelladressen)
- * @returns {any} Ergebnis mit Einheit (Entity)
+ * @param expr Expression, e.g. "$1*$2"
+ * @param [values] Values or cells, e.g. "3 m^3/h"
+ * @param invocation Invocation context (cell addresses)
+ * @returns {any} Result with unit (entity)
  */
 export function u(expr: string, values?: any[][][], invocation?: CustomFunctions.Invocation): any {
   try {
@@ -20,20 +21,36 @@ export function u(expr: string, values?: any[][][], invocation?: CustomFunctions
   }
 }
 
+/**
+ * Feldnamen der Entity je Sprache. Immer beide Sätze liefern: Formeln wie =C1.Wert oder =C1.Value
+ * funktionieren dann unabhängig von der eingestellten Sprache; die Felder der anderen Sprache
+ * sind auf der Karte und in der Autovervollständigung ausgeblendet.
+ */
+const FIELDS = {
+  en: { value: "Value", unit: "Unit", formula: "Formula" },
+  de: { value: "Wert", unit: "Einheit", formula: "Formel" },
+} as const;
+
+const HIDDEN = { propertyMetadata: { excludeFrom: { cardView: true, autoComplete: true, calcCompare: true } } };
+
 /** Ergebnis → Excel: Einheit → Entity, Zahl → Zahl, sonst Text. */
 function toExcel(result: unknown, formel: string): any {
   const f = formatResult(result);
   if (f.kind === "number") return f.value;
   if (f.kind === "text") return f.text;
+  const lang = getLang();
+  const properties: Record<string, any> = {};
+  for (const [l, names] of Object.entries(FIELDS)) {
+    const extra = l === lang ? {} : HIDDEN;
+    properties[names.value] = { type: "Double", basicValue: f.wert, ...extra };
+    properties[names.unit] = { type: "String", basicValue: f.einheit, ...extra };
+    properties[names.formula] = { type: "String", basicValue: formel, ...extra };
+  }
   return {
     type: "Entity",
     text: f.text,
-    properties: {
-      Wert: { type: "Double", basicValue: f.wert },
-      Einheit: { type: "String", basicValue: f.einheit },
-      Formel: { type: "String", basicValue: formel },
-    },
-    layouts: { card: { title: { property: "Formel" } } },
+    properties,
+    layouts: { card: { title: { property: FIELDS[lang].formula } } },
   };
 }
 
@@ -52,14 +69,15 @@ function conv(x: any): unknown {
   if (typeof x === "string") return x.trim() === "" ? 0 : evaluateUnits(preprocess(x));
   if (x && typeof x === "object") {
     if (x.type === "Entity" && x.properties) {
-      const wert = basic(x.properties.Wert);
-      const einheit = basic(x.properties.Einheit);
+      const p = x.properties;
+      const wert = basic(p.Value ?? p.Wert);
+      const einheit = basic(p.Unit ?? p.Einheit);
       if (typeof wert === "number") return einheit ? math.unit(wert, preprocess(String(einheit))) : wert;
       if (typeof x.text === "string") return conv(x.text);
     }
     if ("basicValue" in x) return conv(x.basicValue);
   }
-  throw new Error(`Nicht unterstützter Zellwert: ${JSON.stringify(x)}`);
+  throw err("err.unsupportedCell", { value: JSON.stringify(x) });
 }
 
 /** Eigenschaft einer Entity: entweder primitiver Wert oder { type, basicValue }. */

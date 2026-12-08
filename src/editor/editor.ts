@@ -1,5 +1,6 @@
 /* global console, document, Excel, HTMLTextAreaElement, KeyboardEvent */
 
+import { t } from "../i18n";
 import { fromUFormula, isUExcelInput, isUFormula, isUInput, PREFIX, toUFormula, excelToUFormula } from "../rewriter/parse";
 
 /**
@@ -35,15 +36,15 @@ function sheetPrefix(name: string): string {
 export async function registerEditor(): Promise<void> {
   const el = (id: string) => document.getElementById(id);
   const i = el("ed-input") as HTMLTextAreaElement | null;
-  const t = el("ed-target");
+  const tgt = el("ed-target");
   const p = el("ed-preview");
   const m = el("ed-msg");
   const apply = el("ed-apply");
   const cancel = el("ed-cancel");
   const load = el("ed-load");
-  if (!i || !t || !p || !m || !apply || !cancel || !load) return;
+  if (!i || !tgt || !p || !m || !apply || !cancel || !load) return;
   input = i;
-  targetEl = t;
+  targetEl = tgt;
   previewEl = p;
   msgEl = m;
 
@@ -62,7 +63,7 @@ export async function registerEditor(): Promise<void> {
       void applyEditor();
     } else if (e.key === "Escape") {
       e.preventDefault();
-      reset("Abgebrochen.");
+      reset(t("ed.cancelled"));
     } else if (e.key.startsWith("Arrow") || e.key === "Home" || e.key === "End") {
       lastInsert = null;
     }
@@ -70,7 +71,7 @@ export async function registerEditor(): Promise<void> {
   for (const ev of ["keyup", "click", "select", "blur"]) input.addEventListener(ev, saveCaret);
 
   apply.onclick = () => void applyEditor();
-  cancel.onclick = () => reset("Abgebrochen.");
+  cancel.onclick = () => reset(t("ed.cancelled"));
   load.onclick = () => void start();
 
   await Excel.run(async (context) => {
@@ -98,7 +99,7 @@ async function start(): Promise<void> {
         else if (isUExcelInput(content)) text = fromUFormula(excelToUFormula(content) ?? "");
         else if (isUInput(content)) text = content;
       } catch (e) {
-        msgEl.textContent = `Inhalt nicht übernommen: ${(e as Error).message}`;
+        msgEl.textContent = t("ed.contentNotLoaded", { msg: (e as Error).message });
       }
       input.value = text.replace(PREFIX, "");
     });
@@ -109,7 +110,7 @@ async function start(): Promise<void> {
     caret = { start: input.value.length, end: input.value.length };
     updatePreview();
   } catch (e) {
-    msgEl.textContent = `Fehler: ${(e as Error).message ?? e}`;
+    msgEl.textContent = t("ui.error", { msg: String((e as Error).message ?? e) });
   }
 }
 
@@ -142,7 +143,7 @@ async function onSelectionChanged(event: Excel.WorksheetSelectionChangedEventArg
     input.setSelectionRange(end, end);
     updatePreview();
   } catch (e) {
-    console.warn("UnitsX-Editor: Bezug nicht eingefügt", e);
+    console.warn("UnitsX editor: reference not inserted", e);
   }
 }
 
@@ -164,7 +165,7 @@ function updatePreview(): void {
 
 async function applyEditor(): Promise<void> {
   if (!target) {
-    msgEl.textContent = "Zuerst eine Zielzelle wählen (Feld anklicken oder „Aktive Zelle laden“).";
+    msgEl.textContent = t("ed.noTarget");
     return;
   }
   let formula: string | null;
@@ -175,22 +176,22 @@ async function applyEditor(): Promise<void> {
     return;
   }
   if (!formula) {
-    msgEl.textContent = "Ausdruck ist leer.";
+    msgEl.textContent = t("ed.empty");
     return;
   }
-  const t = target;
+  const tg = target;
   target = null; // cell.select() löst onSelectionChanged aus – dabei nichts einfügen
   try {
     await Excel.run(async (context) => {
-      const cell = context.workbook.worksheets.getItem(t.worksheetId).getRange(t.address);
+      const cell = context.workbook.worksheets.getItem(tg.worksheetId).getRange(tg.address);
       cell.formulas = [[formula]];
       cell.select();
       await context.sync();
     });
-    reset(`Geschrieben: ${t.sheetName}!${t.address}`);
+    reset(t("ed.written", { cell: `${tg.sheetName}!${tg.address}` }));
   } catch (e) {
-    target = t;
-    msgEl.textContent = `Nicht geschrieben: ${(e as Error).message ?? e}`;
+    target = tg;
+    msgEl.textContent = t("ed.notWritten", { msg: String((e as Error).message ?? e) });
   }
 }
 

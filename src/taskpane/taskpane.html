@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8" />
@@ -12,49 +12,54 @@
     <link href="taskpane.css" rel="stylesheet" type="text/css" />
 </head>
 
+<!--
+  Texte kommen aus src/i18n.ts:
+  data-i18n = Text, data-i18n-html = HTML, data-i18n-title = Tooltip, data-i18n-placeholder = Platzhalter
+-->
+
 <body>
     <header>
         <img width="32" height="32" src="../../assets/logo.png" alt="" />
         <h1>UnitsX</h1>
-        <span id="status" class="status" title="Wird geladen …">wird geladen</span>
+        <span id="status" class="status">…</span>
     </header>
 
     <main>
         <div id="fix-hint" class="fix-hint" hidden>
-            <div><strong id="fix-title">Korrekturvorschlag</strong> für <code id="fix-cell"></code> (<span id="fix-error"></span>):</div>
+            <div><strong id="fix-title">Suggested fix</strong> <span data-i18n="hint.for">for</span> <code id="fix-cell"></code> (<span id="fix-error"></span>):</div>
             <div><code id="fix-formula"></code> → <code id="fix-suggestion"></code></div>
             <div class="row">
-                <button id="fix-apply" type="button">Übernehmen</button>
-                <button id="fix-dismiss" type="button" class="secondary">Verwerfen</button>
+                <button id="fix-apply" type="button" data-i18n="hint.apply">Apply</button>
+                <button id="fix-dismiss" type="button" class="secondary" data-i18n="hint.dismiss">Dismiss</button>
             </div>
             <div id="fix-msg" class="result"></div>
         </div>
 
         <nav class="tabs" role="tablist">
-            <button type="button" role="tab" data-tab="tools">Werkzeuge</button>
-            <button type="button" role="tab" data-tab="help">Hilfe</button>
-            <button type="button" role="tab" data-tab="settings" title="Einstellungen">⚙ Einstellungen</button>
+            <button type="button" role="tab" data-tab="tools" data-i18n="ui.tab.tools">Tools</button>
+            <button type="button" role="tab" data-tab="help" data-i18n="ui.tab.help">Help</button>
+            <button type="button" role="tab" data-tab="settings" data-i18n="ui.tab.settings" data-i18n-title="ui.tab.settingsTitle">⚙ Settings</button>
         </nav>
 
         <!-- ============================== Werkzeuge ============================== -->
         <section id="tab-tools" class="tab" role="tabpanel">
-            <h2>Formeleditor
-                <span class="info" tabindex="0" title="Ins Feld klicken: die aktive Zelle wird Ziel, eine vorhandene UX.U-Formel wird geladen. Klick ins Blatt fügt den Bezug an der Cursorposition ein; danach zum Weitertippen wieder ins Feld klicken. Enter = übernehmen, Esc = abbrechen.">ⓘ</span>
+            <h2><span data-i18n="ed.title">Formula editor</span>
+                <span class="info" tabindex="0" data-i18n-title="ed.info">ⓘ</span>
             </h2>
-            <p class="target">Ziel: <code id="ed-target">–</code></p>
-            <textarea id="ed-input" rows="2" spellcheck="false" placeholder="z. B. A1*B1 + 2 m³ – Zellen per Klick einfügen"></textarea>
+            <p class="target"><span data-i18n="ed.target">Target:</span> <code id="ed-target">–</code></p>
+            <textarea id="ed-input" rows="2" spellcheck="false" data-i18n-placeholder="ed.placeholder"></textarea>
             <div id="ed-preview" class="preview"></div>
             <div class="row">
-                <button id="ed-apply" type="button">Übernehmen</button>
-                <button id="ed-load" type="button" class="secondary">Aktive Zelle laden</button>
-                <button id="ed-cancel" type="button" class="secondary" title="Abbrechen">✕</button>
+                <button id="ed-apply" type="button" data-i18n="ed.apply">Apply</button>
+                <button id="ed-load" type="button" class="secondary" data-i18n="ed.load">Load active cell</button>
+                <button id="ed-cancel" type="button" class="secondary" data-i18n-title="ed.cancelTitle">✕</button>
             </div>
             <div id="ed-msg" class="result"></div>
 
-            <h2>Auswahl</h2>
+            <h2 data-i18n="tools.selection">Selection</h2>
             <div class="row">
-                <button id="edit" type="button" title="UX.U-Formeln ⇄ u:-Text; fehlerhafte Excel-Formeln (#WERT!) → UX.U">u: ⇄ Formel</button>
-                <button id="recalc" type="button" class="secondary" title="Alle Formeln der Mappe vollständig neu berechnen">Neu berechnen</button>
+                <button id="edit" type="button" data-i18n="tools.toggle" data-i18n-title="tools.toggleTitle">u: ⇄ Formula</button>
+                <button id="recalc" type="button" class="secondary" data-i18n="tools.recalc" data-i18n-title="tools.recalcTitle">Recalculate</button>
             </div>
             <div id="edit-result" class="result"></div>
         </section>
@@ -62,79 +67,61 @@
         <!-- ================================ Hilfe ================================ -->
         <section id="tab-help" class="tab" role="tabpanel" hidden>
             <details class="acc" open>
-                <summary>Eingabe</summary>
-                <table class="grid">
-                    <tr><th>Eingabe</th><th>Beispiel</th></tr>
-                    <tr><td>Text mit <code>u:</code></td><td><code>u: A1*B1 + 2 m³</code></td></tr>
-                    <tr><td>Formel <code>=u(…)</code> – Zellen anklickbar, Einheiten in "…"</td><td><code>=u(A1*B1 + "2 m³")</code></td></tr>
-                    <tr><td>Formeleditor (Werkzeuge)</td><td><code>A1*B1 + 2 m³</code></td></tr>
-                </table>
-                <p>Alle drei werden zu <code>=UX.U("$1*$2 + 2 m³";A1;B1)</code>. Mit <b>u: ⇄ Formel</b> wieder als Text bearbeiten.</p>
-                <ul>
-                    <li>Zellbezüge <b>groß</b> (<code>A1</code>, <code>$B$2</code>, <code>A2:A10</code>, <code>'Blatt 1'!A1</code>), Einheiten wie definiert (<code>m3</code> ≠ <code>M3</code>)</li>
-                    <li>In <code>=u(…)</code>: Einheiten mit Ziffern oder Sonderzeichen in Anführungszeichen (<code>"m3"</code>, <code>"°C"</code>); Excel-Funktionen werden übersetzt (<code>SUMME</code> → <code>sum</code>)</li>
-                    <li>Im Ausdruck: Punkt als Dezimalzeichen, Komma als Trenner, <code>$1</code>, <code>$2</code> … = Argumente</li>
-                    <li>Funktionen: <code>sum mean min max median count sqrt abs round to</code> …</li>
-                </ul>
+                <summary data-i18n="help.input.title">Input</summary>
+                <div data-i18n-html="help.input"></div>
             </details>
 
             <details class="acc">
-                <summary>Einheiten</summary>
-                <ul>
-                    <li><code>+ − sum min max mean median</code>: Einheit des <b>ersten</b> Operanden (<code>1 km + 300 m</code> → 1.3 km)</li>
-                    <li><code>* /</code>: Einheiten bleiben, gleichartige werden gekürzt (<code>50 l/min · 2 h</code> → 6000 l, <code>10 kW · 2 h</code> → 20 kW·h)</li>
-                    <li>Andere Einheit: <code>to(A1, kWh)</code>, <code>to(20 °C, °F)</code>, <code>to(100 PS, kW)</code></li>
-                    <li>Ausgabe <code>m³</code>, <code>kW·h</code>; Eingabe auch <code>m^3</code>, <code>kW h</code>, <code>kW*h</code></li>
-                    <li>Präfixe: <code>n u m c d k M G</code> … (Mikro = <code>u</code>, z. B. <code>uF</code>)</li>
-                </ul>
-                <input id="unit-search" type="search" placeholder="Einheit suchen, z. B. druck, kcal, °C" spellcheck="false" />
+                <summary data-i18n="help.units.title">Units</summary>
+                <div data-i18n-html="help.units"></div>
+                <input id="unit-search" type="search" spellcheck="false" data-i18n-placeholder="units.search" />
                 <div id="unit-list" class="unit-list"></div>
             </details>
 
             <details class="acc">
-                <summary>Fehler korrigieren (#WERT!)</summary>
-                <p>Normale Excel-Formeln mit UnitsX-Zellen (<code>=SUMME(C1:C3)</code>, <code>=C1*2</code>) liefern <code>#WERT!</code>. Korrektur in eine <code>UX.U</code>-Formel:</p>
-                <ul>
-                    <li>Rechtsklick → <b>UnitsX: Formel korrigieren</b></li>
-                    <li><b>u: ⇄ Formel</b> (Ribbon, Tastenkürzel, Werkzeuge)</li>
-                    <li>Vorschlag oben in der Taskpane → <b>Übernehmen</b></li>
-                    <li>automatisch bei der Eingabe (⚙ Einstellungen)</li>
-                </ul>
-                <p class="hint">Leere Zellen in Bereichen werden bei <code>sum mean min max median count</code> übersprungen. Nicht übersetzbar: <code>&amp;</code>, ganze Spalten <code>A:A</code>.</p>
+                <summary data-i18n="help.fix.title">Fixing errors (#VALUE!)</summary>
+                <div data-i18n-html="help.fix"></div>
             </details>
 
             <details class="acc">
-                <summary>Ergebnis</summary>
-                <p>Ergebnisse mit Einheit sind Entities mit den Feldern <code>Wert</code>, <code>Einheit</code> und <code>Formel</code>, z. B. <code>=C1.Wert</code>. Sie können wieder als Argument verwendet werden. Ohne Einheit: Zahl.</p>
-                <p><code>=C1*2</code> mit einer Entity liefert <code>#WERT!</code> – dafür <code>u: C1*2</code> oder <code>=C1.Wert*2</code>.</p>
+                <summary data-i18n="help.result.title">Result</summary>
+                <div data-i18n-html="help.result"></div>
             </details>
         </section>
 
         <!-- ============================ Einstellungen ============================ -->
         <section id="tab-settings" class="tab" role="tabpanel" hidden>
-            <h2>Korrektur</h2>
-            <label class="check"><input id="fix-auto" type="checkbox"> Fehlerhafte Formeln bei der Eingabe automatisch korrigieren</label>
-            <p class="hint">Nur wenn die Formel einen Fehler liefert und mindestens eine verwendete Zelle ein UnitsX-Ergebnis mit Einheit enthält. Gilt auch ohne geöffnete Taskpane.</p>
+            <h2 data-i18n="set.language">Language</h2>
+            <select id="lang-select">
+                <option value="auto" data-i18n="set.langAuto">Automatic (Excel language)</option>
+                <option value="en">English</option>
+                <option value="de">Deutsch</option>
+            </select>
+            <p class="hint" data-i18n="set.langHint"></p>
 
-            <h2>Tastenkürzel für u: ⇄ Formel</h2>
-            <p>Aktuell: <code id="shortcut-current">–</code></p>
+            <h2 data-i18n="set.fix">Fixing formulas</h2>
+            <label class="check"><input id="fix-auto" type="checkbox"> <span data-i18n="set.autoFix">Automatically fix faulty formulas on entry</span></label>
+            <p class="hint" data-i18n="set.autoFixHint"></p>
+
+            <h2 data-i18n="set.shortcut">Keyboard shortcut for u: ⇄ Formula</h2>
+            <p><span data-i18n="set.current">Current:</span> <code id="shortcut-current">–</code></p>
             <div class="row">
-                <input id="shortcut-input" type="text" placeholder="z. B. Command+Shift+U" spellcheck="false" />
-                <button id="shortcut-apply" type="button">Übernehmen</button>
+                <input id="shortcut-input" type="text" spellcheck="false" data-i18n-placeholder="set.shortcutPlaceholder" />
+                <button id="shortcut-apply" type="button" data-i18n="set.apply">Apply</button>
             </div>
             <div id="shortcut-result" class="result"></div>
-            <p class="hint">Mac: <code>Command</code>, <code>Option</code>, <code>Shift</code> (nicht <code>Ctrl</code> mit <code>Command</code>); Windows: <code>Ctrl</code>, <code>Alt</code>, <code>Shift</code>. Freie Kombinationen (anklicken):</p>
-            <div id="shortcut-free" class="chips">wird geprüft …</div>
+            <p class="hint" data-i18n-html="set.shortcutHint"></p>
+            <div id="shortcut-free" class="chips"></div>
 
             <details id="diag" class="acc">
-                <summary>Diagnose</summary>
+                <summary data-i18n="diag.title">Diagnostics</summary>
                 <p class="hint" id="status-detail"></p>
-                <p class="hint">Protokoll aller Add-in-Instanzen. Die Kennung in [ ] zeigt, welche Instanz gehandelt hat.</p>
+                <p class="hint" data-i18n="diag.hint"></p>
                 <div class="row">
-                    <button id="diag-copy" type="button" class="secondary">Kopieren</button>
-                    <button id="diag-clear" type="button" class="secondary">Leeren</button>
+                    <button id="diag-copy" type="button" class="secondary" data-i18n="diag.copy">Copy</button>
+                    <button id="diag-clear" type="button" class="secondary" data-i18n="diag.clear">Clear</button>
                 </div>
-                <pre id="diag-log">(leer)</pre>
+                <pre id="diag-log">(empty)</pre>
             </details>
         </section>
     </main>

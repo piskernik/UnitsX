@@ -1,4 +1,4 @@
-/* global console, document, Excel, HTMLDetailsElement, HTMLElement, HTMLInputElement, localStorage, navigator, Office, window */
+/* global console, document, Excel, HTMLDetailsElement, HTMLElement, HTMLInputElement, HTMLSelectElement, localStorage, navigator, Office, OfficeRuntime, window */
 
 import { convertSelectionToText, registerRewriter } from "../rewriter/rewriter";
 import type { ConvertResult } from "../rewriter/rewriter";
@@ -7,6 +7,9 @@ import { applyHint, loadAutoFix, registerHint, setAutoFix } from "../fixer/hint"
 import type { Hint } from "../fixer/hint";
 import { clearDiag, diag, INSTANCE, readDiag } from "../diag";
 import { setupUnitList } from "./unitlist";
+import { applyI18n } from "./dom-i18n";
+import { langFromLocale, setLang, t } from "../i18n";
+import type { Lang, MessageKey } from "../i18n";
 
 /**
  * Einstiegspunkt der Shared Runtime (Taskpane, Custom Functions, Ribbon-Befehle und Rewriter
@@ -16,26 +19,27 @@ import { setupUnitList } from "./unitlist";
 Office.onReady(async (info) => {
   if (info.host !== Office.HostType.Excel) return;
 
-  diag(`Runtime gestartet (${info.platform})`);
+  await initLanguage();
+  diag(t("log.runtimeStarted", { platform: String(info.platform) }));
   applyOfficeTheme();
   setupTabs();
   setupAccordion();
-  setupUnitList();
+  renderUnits = setupUnitList();
   setupDiagUi();
 
   // "u: ⇄ Formel": Ribbon-Button (manifest.xml, FunctionName="EDITASTEXT")
   // und Tastenkürzel (src/shortcuts.json, Aktion "EDITASTEXT"; ohne Event-Argument)
-  const editAsText = async (source: string, event?: Office.AddinCommands.Event, mode: "toggle" | "fix" = "toggle") => {
-    diag(`${mode === "fix" ? "Korrektur" : "Umschalten"} ausgelöst (${source})`);
+  const editAsText = async (source: MessageKey, event?: Office.AddinCommands.Event, mode: "toggle" | "fix" = "toggle") => {
+    diag(t(mode === "fix" ? "log.fixTriggered" : "log.toggleTriggered", { source: t(source) }));
     try {
       const r = await convertSelectionToText(mode);
       diag(
-        `Umschalten: ${r.toText}× → u:, ${r.toFormula}× → Formel, ${r.fixed}× korrigiert, ${r.skipped.length}× übersprungen`
+        t("log.toggleResult", { toText: r.toText, toFormula: r.toFormula, fixed: r.fixed, skipped: r.skipped.length })
       );
       showResult(r);
     } catch (e) {
-      console.error("UnitsX: Rückwandlung fehlgeschlagen", e);
-      diag(`Umschalten fehlgeschlagen: ${(e as Error).message ?? e}`);
+      console.error("UnitsX: toggle failed", e);
+      diag(t("log.toggleFailed", { msg: String((e as Error).message ?? e) }));
       showError(e);
     } finally {
       event?.completed?.();
@@ -45,16 +49,16 @@ Office.onReady(async (info) => {
   // zwei Registrierungen "editAsText"/"EDITASTEXT" überschrieben sich, der Ribbon-Befehl rief dann
   // event.completed() nie auf und blockierte alle weiteren Befehle ("UnitsX arbeitet an …").
   Office.actions.associate("EDITASTEXT", (event?: Office.AddinCommands.Event) =>
-    editAsText(typeof event?.completed === "function" ? "Ribbon" : "Tastenkürzel", event)
+    editAsText(typeof event?.completed === "function" ? "src.ribbon" : "src.shortcut", event)
   );
 
   // Kontextmenü „UnitsX: Formel korrigieren“ (manifest.xml, FunctionName="FIXFORMULA")
   Office.actions.associate("FIXFORMULA", (event?: Office.AddinCommands.Event) =>
-    editAsText("Kontextmenü", event, "fix")
+    editAsText("src.contextMenu", event, "fix")
   );
 
   const editButton = document.getElementById("edit");
-  if (editButton) editButton.onclick = () => editAsText("Taskpane");
+  if (editButton) editButton.onclick = () => editAsText("src.taskpane");
 
   setupShortcutUi();
 
@@ -62,34 +66,72 @@ Office.onReady(async (info) => {
   const recalcOut = document.getElementById("edit-result");
   if (recalc && recalcOut) {
     recalc.onclick = async () => {
-      recalcOut.textContent = "Berechne …";
+      recalcOut.textContent = t("recalc.running");
       try {
         await Excel.run(async (context) => {
           context.workbook.application.calculate(Excel.CalculationType.full);
           await context.sync();
         });
-        recalcOut.textContent = `Neu berechnet (${new Date().toLocaleTimeString()}).`;
+        recalcOut.textContent = t("recalc.done", { time: new Date().toLocaleTimeString() });
         autoClear(recalcOut);
-        diag("Vollständige Neuberechnung");
+        diag(t("log.recalc"));
       } catch (e) {
-        recalcOut.textContent = `Fehler: ${(e as Error).message ?? e}`;
+        recalcOut.textContent = t("ui.error", { msg: String((e as Error).message ?? e) });
       }
     };
   }
 
   setupHintUi();
 
-  registerEditor().catch((e) => console.error("UnitsX: Formeleditor nicht registriert", e));
+  registerEditor().catch((e) => console.error("UnitsX: formula editor not registered", e));
 
   try {
     await registerRewriter();
-    diag("Rewriter registriert");
-    setStatus(`Rewriter aktiv – Eingaben mit „u:“ werden umgeschrieben. (Instanz ${INSTANCE})`, "ok");
+    diag(t("log.rewriterRegistered"));
+    setStatus("ok", { id: INSTANCE });
   } catch (e) {
-    console.error("UnitsX: Rewriter nicht registriert", e);
-    setStatus(`Rewriter nicht aktiv: ${(e as Error).message ?? e}`, "error");
+    console.error("UnitsX: rewriter not registered", e);
+    setStatus("error", { msg: String((e as Error).message ?? e) });
   }
 });
+
+// ---------------------------------------------------------------------------
+// Sprache
+// ---------------------------------------------------------------------------
+
+const LANG_KEY = "ux-lang";
+let renderUnits: () => void = () => {};
+
+/** Gespeicherte Sprache ("auto" | "en" | "de") → aktive Sprache. */
+async function initLanguage(): Promise<void> {
+  let choice = "auto";
+  try {
+    choice = (await OfficeRuntime.storage.getItem(LANG_KEY)) ?? "auto";
+  } catch (e) {
+    console.warn("UnitsX: language setting not readable", e);
+  }
+  setLang(resolveLang(choice));
+  applyI18n();
+  const select = document.getElementById("lang-select") as HTMLSelectElement | null;
+  if (!select) return;
+  select.value = choice;
+  select.onchange = async () => {
+    setLang(resolveLang(select.value));
+    applyI18n();
+    renderUnits();
+    renderStatus();
+    diag(t("log.langChanged", { lang: select.value }));
+    try {
+      await OfficeRuntime.storage.setItem(LANG_KEY, select.value);
+    } catch (e) {
+      console.warn("UnitsX: language setting not saved", e);
+    }
+  };
+}
+
+function resolveLang(choice: string): Lang {
+  return choice === "en" || choice === "de" ? choice : langFromLocale(Office.context.displayLanguage);
+}
 
 /** Diagnoseprotokoll aller Instanzen anzeigen (aktualisiert sich, solange aufgeklappt). */
 function setupDiagUi(): void {
@@ -99,7 +141,7 @@ function setupDiagUi(): void {
   if (!box || !out || !clear) return;
   const render = async () => {
     const lines = await readDiag();
-    out.textContent = lines.length ? lines.join("\n") : "(leer)";
+    out.textContent = lines.length ? lines.join("\n") : t("diag.empty");
   };
   let timer: number | undefined;
   box.addEventListener("toggle", () => {
@@ -118,8 +160,8 @@ function setupDiagUi(): void {
   if (copy) {
     copy.onclick = async () => {
       const text = (await readDiag()).join("\n");
-      copy.textContent = (await copyText(text)) ? "Kopiert ✓" : "Kopieren nicht möglich";
-      window.setTimeout(() => (copy.textContent = "Kopieren"), 2000);
+      copy.textContent = (await copyText(text)) ? t("diag.copied") : t("diag.copyFailed");
+      window.setTimeout(() => (copy.textContent = t("diag.copy")), 2000);
     };
   }
 }
@@ -152,7 +194,7 @@ function setupShortcutUi(): void {
   if (!current || !input || !apply || !out) return;
 
   if (!Office.context.requirements.isSetSupported("KeyboardShortcuts", "1.1")) {
-    current.textContent = "nicht unterstützt (KeyboardShortcuts 1.1 fehlt)";
+    current.textContent = t("sc.unsupported");
     input.disabled = true;
     return;
   }
@@ -167,10 +209,10 @@ function setupShortcutUi(): void {
       console.log("UnitsX: getShortcuts()", all);
       own = all[SHORTCUT_ACTION] ?? null;
       current.textContent = !(SHORTCUT_ACTION in all)
-        ? "Aktion nicht registriert – shortcuts.json wurde nicht geladen"
-        : (own ?? "keines (Standardkürzel von Excel abgelehnt oder belegt)");
+        ? t("sc.notRegistered")
+        : (own ?? t("sc.none"));
     } catch (e) {
-      current.textContent = `Fehler: ${(e as Error).message ?? e}`;
+      current.textContent = t("ui.error", { msg: String((e as Error).message ?? e) });
     }
   };
 
@@ -182,27 +224,27 @@ function setupShortcutUi(): void {
     input.value = shortcut;
     try {
       if (isMac && /(^|\+)Ctrl(\+|$)/.test(shortcut) && /(^|\+)Command(\+|$)/.test(shortcut)) {
-        out.textContent = "Auf dem Mac können Ctrl und Command nicht kombiniert werden.";
+        out.textContent = t("sc.macCtrlCmd");
         return;
       }
       if (own && sameShortcut(shortcut, own)) {
-        out.textContent = `„${shortcut}“ ist bereits das UnitsX-Kürzel.`;
+        out.textContent = t("sc.alreadyOwn", { s: shortcut });
         return;
       }
       if (confirmPending !== shortcut) {
         const [check] = await Office.actions.areShortcutsInUse([shortcut]);
         if (check?.inUse) {
           confirmPending = shortcut;
-          out.textContent = `„${shortcut}“ ist bereits belegt (Excel oder ein anderes Add-in). Erneut „Übernehmen“ klicken, um es trotzdem zu verwenden.`;
+          out.textContent = t("sc.inUse", { s: shortcut });
           return;
         }
       }
       confirmPending = null;
       await Office.actions.replaceShortcuts({ [SHORTCUT_ACTION]: shortcut });
-      out.textContent = `Übernommen: ${shortcut}`;
+      out.textContent = t("sc.applied", { s: shortcut });
       await refresh();
     } catch (e) {
-      out.textContent = `Nicht übernommen („${shortcut}“): ${(e as Error).message ?? e}`;
+      out.textContent = t("sc.notApplied", { s: shortcut, msg: String((e as Error).message ?? e) });
     }
   };
 
@@ -245,11 +287,12 @@ const CANDIDATES_WIN = [
 async function listFreeShortcuts(isMac: boolean, pick: (s: string) => void): Promise<void> {
   const box = document.getElementById("shortcut-free");
   if (!box) return;
+  box.textContent = t("set.checking");
   try {
     const result = await Office.actions.areShortcutsInUse(isMac ? CANDIDATES_MAC : CANDIDATES_WIN);
     console.log("UnitsX: areShortcutsInUse", result);
     const free = result.filter((r) => !r.inUse).map((r) => r.shortcut);
-    box.textContent = free.length ? "" : "keine der Kandidaten frei";
+    box.textContent = free.length ? "" : t("sc.noneFree");
     for (const s of free) {
       const b = document.createElement("button");
       b.type = "button";
@@ -258,7 +301,7 @@ async function listFreeShortcuts(isMac: boolean, pick: (s: string) => void): Pro
       box.appendChild(b);
     }
   } catch (e) {
-    box.textContent = `Prüfung fehlgeschlagen: ${(e as Error).message ?? e}`;
+    box.textContent = t("sc.checkFailed", { msg: String((e as Error).message ?? e) });
   }
 }
 
@@ -304,11 +347,24 @@ function applyOfficeTheme(): void {
   }
 }
 
+let lastStatus: { kind: "ok" | "error"; params: Record<string, string> } | null = null;
+
 /** Status oben rechts: kurz „aktiv“/„Fehler“, Details im Tooltip und unter ⚙ → Diagnose. */
-function setStatus(text: string, kind: "ok" | "error"): void {
+function setStatus(kind: "ok" | "error", params: Record<string, string>): void {
+  lastStatus = { kind, params };
+  renderStatus();
+}
+
+function renderStatus(): void {
   const el = document.getElementById("status");
+  if (!lastStatus) {
+    if (el) el.textContent = t("ui.status.loading");
+    return;
+  }
+  const { kind, params } = lastStatus;
+  const text = t(kind === "ok" ? "ui.status.okDetail" : "ui.status.errDetail", params);
   if (el) {
-    el.textContent = kind === "ok" ? "aktiv" : "Fehler";
+    el.textContent = t(kind === "ok" ? "ui.status.ok" : "ui.status.error");
     el.title = text;
     el.className = `status ${kind}`;
     if (kind === "error") el.onclick = () => showTab("settings");
@@ -389,14 +445,14 @@ function setupHintUi(): void {
   const apply = document.getElementById("fix-apply");
   const show = (hint: Hint) => {
     current = hint.applied ? null : hint;
-    text("fix-title", hint.applied ? "Automatisch korrigiert:" : "Korrekturvorschlag");
+    text("fix-title", t(hint.applied ? "hint.autoTitle" : "hint.title"));
     text("fix-cell", hint.address);
     text("fix-error", hint.error);
     text("fix-formula", hint.formula);
     text("fix-suggestion", hint.readable);
     text("fix-msg", "");
     if (apply) apply.hidden = !!hint.applied;
-    text("fix-dismiss", hint.applied ? "OK" : "Verwerfen");
+    text("fix-dismiss", t(hint.applied ? "hint.ok" : "hint.dismiss"));
     box.hidden = false;
   };
   const hide = () => {
@@ -411,7 +467,7 @@ function setupHintUi(): void {
         await applyHint(current);
         hide();
       } catch (e) {
-        text("fix-msg", `Nicht übernommen: ${(e as Error).message ?? e}`);
+        text("fix-msg", t("hint.notApplied", { msg: String((e as Error).message ?? e) }));
       }
     };
   const dismiss = document.getElementById("fix-dismiss");
@@ -421,31 +477,31 @@ function setupHintUi(): void {
   loadAutoFix().then((on) => {
     if (auto) auto.checked = on;
   });
-  if (auto) auto.onchange = () => setAutoFix(auto.checked).catch((e) => console.error("UnitsX: Einstellung nicht gespeichert", e));
+  if (auto) auto.onchange = () => setAutoFix(auto.checked).catch((e) => console.error("UnitsX: setting not saved", e));
 
-  registerHint(show).catch((e) => console.error("UnitsX: Korrekturhinweis nicht registriert", e));
+  registerHint(show).catch((e) => console.error("UnitsX: fix suggestion not registered", e));
 }
 
 function showResult(result: ConvertResult): void {
   if (result.skipped.length) {
-    console.warn("UnitsX: nicht umgewandelt", result.skipped);
+    console.warn("UnitsX: not converted", result.skipped);
   }
   const el = document.getElementById("edit-result");
   if (!el) return;
   el.textContent = "";
   const summary = document.createElement("div");
   const parts: string[] = [];
-  if (result.toText) parts.push(`${result.toText} Zelle(n) als u: zum Bearbeiten`);
-  if (result.toFormula) parts.push(`${result.toFormula} Zelle(n) wieder als Formel`);
-  if (result.fixed) parts.push(`${result.fixed} fehlerhafte Formel(n) in UX.U umgewandelt`);
+  if (result.toText) parts.push(t("res.toText", { n: result.toText }));
+  if (result.toFormula) parts.push(t("res.toFormula", { n: result.toFormula }));
+  if (result.fixed) parts.push(t("res.fixed", { n: result.fixed }));
   summary.textContent =
     parts.length === 0 && result.skipped.length === 0
-      ? "Keine UX.U-Formeln, u:-Texte oder korrigierbaren Fehlerformeln in der Auswahl."
+      ? t("res.nothing")
       : parts.join(", ") + (parts.length ? "." : "");
   el.appendChild(summary);
   if (result.skipped.length) {
     const head = document.createElement("div");
-    head.textContent = `${result.skipped.length} Zelle(n) nicht umgewandelt:`;
+    head.textContent = t("res.skippedHead", { n: result.skipped.length });
     const list = document.createElement("ul");
     for (const s of result.skipped) {
       const li = document.createElement("li");
@@ -460,5 +516,5 @@ function showResult(result: ConvertResult): void {
 
 function showError(e: unknown): void {
   const el = document.getElementById("edit-result");
-  if (el) el.textContent = `Fehler: ${(e as Error).message ?? e}`;
+  if (el) el.textContent = t("ui.error", { msg: String((e as Error).message ?? e) });
 }

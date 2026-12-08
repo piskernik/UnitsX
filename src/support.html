@@ -1,38 +1,71 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>UnitsX – Support und Datenschutz</title>
+    <title>UnitsX – Support and Privacy</title>
     <style>
         :root { color-scheme: light dark; }
         body { max-width: 720px; margin: 2em auto; padding: 0 1em; font: 15px/1.5 -apple-system, "Segoe UI", sans-serif; }
         code { font-family: Menlo, Consolas, monospace; }
+        nav { margin-bottom: 1.5em; }
+        hr { margin: 3em 0; }
     </style>
 </head>
 
 <body>
-    <h1>UnitsX</h1>
-    <p>Rechnen mit physikalischen Einheiten in Microsoft Excel: <code>u: A1*B1</code> ergibt z. B. <code>6 m³</code>.</p>
+    <nav><a href="#en">English</a> · <a href="#de">Deutsch</a></nav>
 
-    <h2>Hilfe</h2>
-    <p>Eine Kurzanleitung, die Einheitenliste und alle Einstellungen finden sich in Excel unter
-        <b>Start → UnitsX-Hilfe</b>. Die ausführliche Beschreibung steht im <a href="__REPO_URL__">Projekt-Repository</a>.</p>
+    <!-- ================================ English ================================ -->
+    <section id="en" lang="en">
+        <h1>UnitsX</h1>
+        <p>Calculate with physical units in Microsoft Excel: <code>u: A1*B1</code> returns e.g. <code>6 m³</code>.</p>
 
-    <h2>Support</h2>
-    <p>Fragen und Fehlermeldungen bitte über die <a href="__REPO_URL__/issues">Issues des Projekts</a>.
-        Hilfreich sind die Excel-Version, die Formel und das Protokoll aus <b>UnitsX-Hilfe → ⚙ Einstellungen → Diagnose</b>.</p>
+        <h2>Help</h2>
+        <p>A quick guide, the list of units and all settings are available in Excel under
+            <b>Home → UnitsX Help</b>. The full documentation is in the <a href="__REPO_URL__">project repository</a>.</p>
 
-    <h2 id="datenschutz">Datenschutz</h2>
-    <ul>
-        <li>UnitsX rechnet vollständig lokal in Excel. Zellinhalte, Formeln und Ergebnisse werden <b>nicht</b> an einen Server übertragen.</li>
-        <li>Der Server liefert nur die Programmdateien des Add-ins aus (HTML, JavaScript, Bilder). Dabei können technisch übliche Zugriffsprotokolle des Hosters (GitHub Pages) anfallen; UnitsX selbst wertet keine aus.</li>
-        <li>Lokal gespeichert werden nur Einstellungen (automatische Korrektur, zuletzt gewählter Reiter) und ein kurzes Diagnoseprotokoll ohne Zellinhalte.</li>
-        <li>Keine Cookies, kein Tracking, keine Werbung, keine Anmeldung.</li>
-    </ul>
+        <h2>Support</h2>
+        <p>Please report questions and bugs via the <a href="__REPO_URL__/issues">project issues</a>.
+            Helpful: Excel version, the formula and the log from <b>UnitsX Help → ⚙ Settings → Diagnostics</b>.</p>
 
-    <p><small>Anbieter: Piskernik Engineering</small></p>
+        <h2 id="privacy">Privacy</h2>
+        <ul>
+            <li>UnitsX calculates entirely locally in Excel. Cell contents, formulas and results are <b>not</b> sent to any server.</li>
+            <li>The server only delivers the add-in's program files (HTML, JavaScript, images). The host (GitHub Pages) may keep the usual technical access logs; UnitsX itself does not evaluate any.</li>
+            <li>Only settings (language, automatic fix, last selected tab) and a short diagnostic log without cell contents are stored locally.</li>
+            <li>No cookies, no tracking, no advertising, no sign-in.</li>
+        </ul>
+
+        <p><small>Provider: Piskernik Engineering</small></p>
+    </section>
+
+    <hr>
+
+    <!-- ================================ Deutsch ================================ -->
+    <section id="de" lang="de">
+        <h1>UnitsX</h1>
+        <p>Rechnen mit physikalischen Einheiten in Microsoft Excel: <code>u: A1*B1</code> ergibt z. B. <code>6 m³</code>.</p>
+
+        <h2>Hilfe</h2>
+        <p>Eine Kurzanleitung, die Einheitenliste und alle Einstellungen finden sich in Excel unter
+            <b>Start → UnitsX-Hilfe</b>. Die ausführliche Beschreibung steht im <a href="__REPO_URL__/blob/main/README.de.md">Projekt-Repository</a>.</p>
+
+        <h2>Support</h2>
+        <p>Fragen und Fehlermeldungen bitte über die <a href="__REPO_URL__/issues">Issues des Projekts</a>.
+            Hilfreich sind die Excel-Version, die Formel und das Protokoll aus <b>UnitsX-Hilfe → ⚙ Einstellungen → Diagnose</b>.</p>
+
+        <h2 id="datenschutz">Datenschutz</h2>
+        <ul>
+            <li>UnitsX rechnet vollständig lokal in Excel. Zellinhalte, Formeln und Ergebnisse werden <b>nicht</b> an einen Server übertragen.</li>
+            <li>Der Server liefert nur die Programmdateien des Add-ins aus (HTML, JavaScript, Bilder). Dabei können technisch übliche Zugriffsprotokolle des Hosters (GitHub Pages) anfallen; UnitsX selbst wertet keine aus.</li>
+            <li>Lokal gespeichert werden nur Einstellungen (Sprache, automatische Korrektur, zuletzt gewählter Reiter) und ein kurzes Diagnoseprotokoll ohne Zellinhalte.</li>
+            <li>Keine Cookies, kein Tracking, keine Werbung, keine Anmeldung.</li>
+        </ul>
+
+        <p><small>Anbieter: Piskernik Engineering</small></p>
+    </section>
 </body>
 
 </html>

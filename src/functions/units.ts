@@ -1,5 +1,6 @@
 import { create, all } from "mathjs";
 import type { MathNode, Unit } from "mathjs";
+import { err } from "../i18n";
 
 /**
  * Auswertung von Ausdrücken mit Einheiten (math.js) nach UnitsX-Regeln:
@@ -118,7 +119,7 @@ function inFirstUnit(fn: (...args: any[]) => any) {
 function aggregate(fn: (values: any[]) => any) {
   return (...args: any[]) => {
     const values = nonEmpty(args);
-    if (values.length === 0) throw new Error("Keine Werte");
+    if (values.length === 0) throw err("err.noValues");
     return fn(values);
   };
 }
