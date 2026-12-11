@@ -104,6 +104,43 @@ Format nach meinem Stand 1366 × 768 px (im Partner Center prüfen), PNG. Excel 
 
 Ablage: `design/store/screenshot-<nr>-<sprache>.png`.
 
+Demo-Mappe für Screenshots und Video: `design/store/demo.xlsx` (Blätter „Demo (en)“ und „Demo (de)“, Zoom 175 %). Spalten A:B sind als Text formatiert, Spalte C bleibt leer und wird live eingegeben.
+
+---
+
+## Video (60–90 s, ohne Sprecher)
+
+**Vorbereitung**
+- `design/store/demo.xlsx` öffnen und das passende Blatt wählen. Die Taskpane muss geschlossen sein, Zelle C2 ausgewählt.
+- Excel im hellen Design. Das Fenster auf 1920 × 1080 oder 1280 × 720 bringen.
+- Kontoname und E-Mail oben rechts nicht ins Bild nehmen. *Nicht stören* einschalten.
+- Aufnahme mit ⌘⇧5, *Ausgewählten Bereich aufnehmen*, unter *Optionen* *Mausklicks anzeigen* aktivieren. Jede Szene als eigenen Clip aufnehmen.
+- Langsam tippen und nach jedem Enter etwa 1 s warten, bis das Ergebnis erscheint.
+
+**Szenen**
+
+| # | Dauer | Aktion (exakte Eingaben) | Erwartet | Einblendung en | Einblendung de |
+|---|---|---|---|---|---|
+| 0 | 3 s | Titelkarte: Icon `design/store/icon-300.png` und Schriftzug | – | UnitsX – Calculate with physical units in Excel | UnitsX – Mit physikalischen Einheiten in Excel rechnen |
+| 1 | 15 s | In C2 `u: A2*B2` eingeben und Enter drücken. Danach C3 `u: A3*B3`, C4 `u: A4*B4`, C5 `u: A5*B5` (Tippen im Schnitt beschleunigen) | C2:C5 zeigen `6 m³`, `15 m³`, `12 m³`, `8 m³` | Type u: and calculate with units | Mit u: tippen und mit Einheiten rechnen |
+| 2 | 8 s | Auf das Datentyp-Symbol in C2 klicken, kurz stehen lassen, schließen | Karte mit Formula `A2*B2`, Value `6`, Unit `m³` | Results keep value, unit and formula | Ergebnisse behalten Wert, Einheit und Formel |
+| 3 | 15 s | In B9 `u: to(A9, l/min)`, in B10 `u: to(A10, °F)`, in B11 `u: to(A11, kW)` | `50 l / min`, `68 °F`, ca. `73.55 kW` | Convert between hundreds of units | Zwischen Hunderten Einheiten umrechnen |
+| 4 | 15 s | In C6 `=SUM(C2:C5)` (de: `=SUMME(C2:C5)`) eingeben, `#VALUE!` bzw. `#WERT!` zeigen. Rechtsklick auf C6 und *UnitsX: Fix formula* bzw. *Formel korrigieren* | C6 zeigt `41 m³` | Fix ordinary Excel formulas with one click | Normale Excel-Formeln mit einem Klick korrigieren |
+| 5 | 10 s | C2 auswählen, im Menüband *u: ⇄ Formula* klicken, dann noch einmal | C2 zeigt den Text `u: A2*B2`, danach wieder `6 m³` | Switch between u: text and formula | Zwischen u:-Text und Formel umschalten |
+| 6 | 12 s | *UnitsX Help* öffnen, Reiter Hilfe, Abschnitt Einheiten aufklappen, „pressure“ bzw. „druck“ in die Suche tippen | Druckeinheiten (Pa, bar, psi …) | Searchable unit list and help | Durchsuchbare Einheitenliste und Hilfe |
+| 7 | 4 s | Endkarte | – | Free · piskernik.github.io/UnitsX | Kostenlos · piskernik.github.io/UnitsX |
+
+**Schnitt (iMovie oder Clipchamp)**
+- Pausen herausschneiden und Tipppassagen 1,5- bis 2-fach beschleunigen.
+- Einblendungen jeweils unten oder oben als Titel setzen, die über die ganze Szene stehen bleiben.
+- Optional leise lizenzfreie Musik. Export als 1080p MP4.
+
+**Veröffentlichen**
+- YouTube, Sichtbarkeit *Nicht gelistet*.
+  - Titel: „UnitsX – Calculate with physical units in Excel“
+  - Beschreibung: kurzer Text aus dem Listing und der Link https://piskernik.github.io/UnitsX/support.html
+- Den Link im Partner Center beim Listing eintragen. Optional auch auf `support.html` einbinden.
+
 ---
 
 ## Notes for certification (Testhinweise, Englisch)
