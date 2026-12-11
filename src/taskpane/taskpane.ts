@@ -7,6 +7,7 @@ import { applyHint, loadAutoFix, registerHint, setAutoFix } from "../fixer/hint"
 import type { Hint } from "../fixer/hint";
 import { clearDiag, diag, INSTANCE, readDiag } from "../diag";
 import { setupUnitList } from "./unitlist";
+import { setupCellInfo } from "./cellinfo";
 import { applyI18n } from "./dom-i18n";
 import { langFromLocale, setLang, t } from "../i18n";
 import type { Lang, MessageKey } from "../i18n";
@@ -82,6 +83,9 @@ Office.onReady(async (info) => {
   }
 
   setupHintUi();
+  setupCellInfo()
+    .then((render) => (renderCellInfo = render))
+    .catch((e) => console.error("UnitsX: cell info not registered", e));
 
   registerEditor().catch((e) => console.error("UnitsX: formula editor not registered", e));
 
@@ -101,6 +105,7 @@ Office.onReady(async (info) => {
 
 const LANG_KEY = "ux-lang";
 let renderUnits: () => void = () => {};
+let renderCellInfo: () => void = () => {};
 
 /** Gespeicherte Sprache ("auto" | "en" | "de") → aktive Sprache. */
 async function initLanguage(): Promise<void> {
@@ -119,6 +124,7 @@ async function initLanguage(): Promise<void> {
     setLang(resolveLang(select.value));
     applyI18n();
     renderUnits();
+    renderCellInfo();
     renderStatus();
     diag(t("log.langChanged", { lang: select.value }));
     try {

@@ -78,6 +78,8 @@ const en = {
   "hint.dismiss": "Dismiss",
   "hint.ok": "OK",
   "hint.notApplied": "Not applied: {msg}",
+  "cell.title": "Selected cell",
+  "cell.notReadable": "(no readable form: {msg})",
 
   // Werkzeuge
   "ed.title": "Formula editor",
@@ -249,6 +251,8 @@ const de: Record<MessageKey, string> = {
   "hint.dismiss": "Verwerfen",
   "hint.ok": "OK",
   "hint.notApplied": "Nicht übernommen: {msg}",
+  "cell.title": "Ausgewählte Zelle",
+  "cell.notReadable": "(keine lesbare Form: {msg})",
 
   "ed.title": "Formeleditor",
   "ed.info":

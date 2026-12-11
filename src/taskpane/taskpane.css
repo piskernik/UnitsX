@@ -372,3 +372,47 @@ label.check {
 details.acc > table {
   width: calc(100% - 20px);
 }
+
+/* Lesbare Form der ausgewählten UX.U-Zelle (src/taskpane/cellinfo.ts): Balken unter dem Kopf */
+.cell-info {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.cell-info[hidden] {
+  display: none;
+}
+
+.cell-info-address {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cell-info code {
+  background: none;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.cell-info code.error {
+  font-size: 12px;
+  font-weight: normal;
+}
+
+.cell-info:has(code.error) {
+  background: #d13438;
+}
